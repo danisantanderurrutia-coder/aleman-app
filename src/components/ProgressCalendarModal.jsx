@@ -7,7 +7,8 @@ import {
 import { curriculumRoadmap } from '../data/curriculumRoadmap';
 import { 
   saveProgress, addXP, getLocalDateString, getCurrentStudyDate, 
-  calculateStreakFromLogs, safeParseDate, toggleRetroactiveCalendarDay 
+  calculateStreakFromLogs, safeParseDate, toggleRetroactiveCalendarDay,
+  getNextUncompletedCurriculumDay
 } from '../utils/storage';
 import confetti from 'canvas-confetti';
 
@@ -184,7 +185,7 @@ export default function ProgressCalendarModal({ isOpen, onClose, progress, setPr
     // Advance curriculumDay if active day was completed
     let newCurriculumDay = progress.curriculumDay || 1;
     if (isNowCompleted && Number(selectedDaySyllabus) >= newCurriculumDay) {
-      newCurriculumDay = Math.min(curriculumRoadmap.length, Number(selectedDaySyllabus) + 1);
+      newCurriculumDay = getNextUncompletedCurriculumDay(newCompletedCurriculumDays, Number(selectedDaySyllabus));
     }
 
     // Recalcular racha ininterrumpida

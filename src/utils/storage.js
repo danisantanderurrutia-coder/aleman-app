@@ -58,10 +58,50 @@ export const getCurrentStudyDate = (now = new Date(), cutoffHour = 4) => {
   return calendarToday;
 };
 
+// Helper para obtener el siguiente día no completado en el currículum de 28 días
+export const getNextUncompletedCurriculumDay = (completedDays = [], currentDay = 1, maxDays = 28) => {
+  const completedSet = new Set((completedDays || []).map(Number));
+  const currentNum = Number(currentDay) || 1;
+  // Si el día actual NO ha sido completado, mantener currentDay
+  if (!completedSet.has(currentNum)) {
+    return currentNum;
+  }
+  // Si el día actual YA fue completado, buscar el primer día posterior que esté pendiente
+  for (let day = currentNum + 1; day <= maxDays; day++) {
+    if (!completedSet.has(day)) {
+      return day;
+    }
+  }
+  // Si todos los posteriores están completados, buscar cualquier día pendiente desde el 1
+  for (let day = 1; day <= maxDays; day++) {
+    if (!completedSet.has(day)) {
+      return day;
+    }
+  }
+  return maxDays;
+};
+
+// Sincroniza completedCurriculumDays con los logs guardados en calendarLogs
+export const syncCompletedCurriculumDays = (data) => {
+  if (!data) return data;
+  
+  const completedFromLogs = Object.values(data.calendarLogs || {})
+    .filter(log => log && log.completed && log.syllabusDay)
+    .map(log => Number(log.syllabusDay));
+
+  const allCompleted = Array.from(new Set([
+    ...(data.completedCurriculumDays || []).map(Number),
+    ...completedFromLogs
+  ])).sort((a, b) => a - b);
+
+  data.completedCurriculumDays = allCompleted;
+  return data;
+};
+
 // Permite al usuario iniciar inmediatamente la siguiente jornada académica sin esperar a las 4 AM
 export const advanceToNextCurriculumDay = () => {
   const current = getProgress();
-  const nextDay = (current.curriculumDay || 1) + 1;
+  const nextDay = getNextUncompletedCurriculumDay(current.completedCurriculumDays, current.curriculumDay);
   const now = new Date();
   const calendarToday = getLocalDateString(now);
   const questsKey = `quests_${calendarToday}`;
@@ -147,6 +187,9 @@ export const getProgress = () => {
     if (!raw) return defaultState;
     const data = JSON.parse(raw);
     
+    // Sincronizar días completados con el historial de calendarLogs
+    syncCompletedCurriculumDays(data);
+
     // Verificar racha diaria con la regla de corte a las 4 AM
     const today = getCurrentStudyDate();
     if (data.lastActiveDate !== today) {
@@ -158,6 +201,12 @@ export const getProgress = () => {
         const computedStreak = calculateStreakFromLogs(data.calendarLogs || {}, today);
         data.streak = computedStreak;
       }
+
+      // Si el usuario vuelve tras varios días de ausencia, asegurar que su día activo no sea uno que ya completó
+      if ((data.completedCurriculumDays || []).includes(Number(data.curriculumDay))) {
+        data.curriculumDay = getNextUncompletedCurriculumDay(data.completedCurriculumDays, data.curriculumDay);
+      }
+
       data.lastActiveDate = today;
       data.todayXP = 0; // Reiniciar meta diaria de XP
     }
@@ -201,7 +250,7 @@ export const toggleRetroactiveCalendarDay = (dateStr, isCompleted = true, syllab
 
   let newCompletedDays = current.completedCurriculumDays || [];
   if (isCompleted && !newCompletedDays.includes(chosenSyllabusDay)) {
-    newCompletedDays = [...newCompletedDays, chosenSyllabusDay];
+    newCompletedDays = [...newCompletedDays, chosenSyllabusDay].sort((a, b) => a - b);
   } else if (!isCompleted && newCompletedDays.includes(chosenSyllabusDay)) {
     const stillHasSyllabusDay = Object.values(calendarLogs).some(l => l.completed && l.syllabusDay === chosenSyllabusDay);
     if (!stillHasSyllabusDay) {
@@ -215,9 +264,17 @@ export const toggleRetroactiveCalendarDay = (dateStr, isCompleted = true, syllab
     addXP(50);
   }
 
+  // Si se marcó como completado y el día elegido era el día actual o superior,
+  // avanzar el currículum al siguiente día pendiente para mantener el progreso didáctico
+  let nextCurriculumDay = current.curriculumDay || 1;
+  if (isCompleted && chosenSyllabusDay >= nextCurriculumDay) {
+    nextCurriculumDay = getNextUncompletedCurriculumDay(newCompletedDays, chosenSyllabusDay);
+  }
+
   return saveProgress({
     calendarLogs,
     completedCurriculumDays: newCompletedDays,
+    curriculumDay: nextCurriculumDay,
     streak: newStreak
   });
 };

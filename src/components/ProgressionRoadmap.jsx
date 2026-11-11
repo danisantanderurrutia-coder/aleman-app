@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { curriculumRoadmap, cefrMilestones } from '../data/curriculumRoadmap';
-import { addXP, getProgress, saveProgress } from '../utils/storage';
+import { addXP, getProgress, saveProgress, getNextUncompletedCurriculumDay } from '../utils/storage';
 import { 
   Compass, CheckCircle2, Circle, ArrowRight, Trophy, 
   Sparkles, Bookmark, Target, Award, Calendar, Check, Lock, ChevronRight 
@@ -17,8 +17,8 @@ export default function ProgressionRoadmap({ progress, setProgress, setActiveTab
   const handleMarkDayComplete = () => {
     if (completedDays.includes(selectedDayNum)) return;
 
-    const newCompleted = [...completedDays, selectedDayNum];
-    const nextDay = Math.min(curriculumRoadmap.length, selectedDayNum + 1);
+    const newCompleted = [...completedDays, selectedDayNum].sort((a, b) => a - b);
+    const nextDay = getNextUncompletedCurriculumDay(newCompleted, selectedDayNum);
 
     addXP(50);
     const updated = saveProgress({

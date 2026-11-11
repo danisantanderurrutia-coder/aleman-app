@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { 
   addXP, getProgress, saveProgress, getLocalDateString, getTodayDate, 
-  advanceToNextCurriculumDay, toggleRetroactiveCalendarDay, safeParseDate 
+  advanceToNextCurriculumDay, toggleRetroactiveCalendarDay, safeParseDate,
+  getNextUncompletedCurriculumDay
 } from '../utils/storage';
 import { 
   Calendar, Flame, CheckCircle2, Circle, Gift, 
@@ -33,6 +34,10 @@ export default function DailyCheckInPanel({ progress, setProgress, setActiveTab,
 
   // User Study Day Progression (Día 1, 2, 3...) - NO atado a qué día de la semana sea
   const currentCurriculumDay = progress.curriculumDay || 1;
+  const completedCurriculumDays = progress.completedCurriculumDays || [];
+  const isCurrentDayDone = completedCurriculumDays.includes(currentCurriculumDay);
+  const nextUncompletedDay = getNextUncompletedCurriculumDay(completedCurriculumDays, currentCurriculumDay);
+
   const sprintIndex = (currentCurriculumDay - 1) % dailySprintsData.length;
   const todaySprintTheme = dailySprintsData[sprintIndex] || dailySprintsData[0];
 
@@ -329,6 +334,28 @@ export default function DailyCheckInPanel({ progress, setProgress, setActiveTab,
                 </button>
               </div>
 
+              {/* Distintivo de día completado y salto al día pendiente si ya fue hecho */}
+              {isCurrentDayDone && (
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-mono font-bold border border-emerald-300 flex items-center gap-1">
+                    <Check className="w-3 h-3 stroke-[3]" />
+                    <span>Día {currentCurriculumDay} Completado</span>
+                  </span>
+                  {nextUncompletedDay !== currentCurriculumDay && (
+                    <button
+                      onClick={() => {
+                        const updated = saveProgress({ curriculumDay: nextUncompletedDay });
+                        setProgress(updated);
+                      }}
+                      className="px-2.5 py-1 rounded-md bg-stone-900 hover:bg-black text-white text-[11px] font-mono font-bold cursor-pointer transition-all hover:scale-103 shadow-2xs"
+                      title="Saltar directamente a tu día pendiente de aprendizaje"
+                    >
+                      Continuar al Día {nextUncompletedDay} →
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* Botón de reinicio al Día 1 (Modo Oficial tras Testing) */}
               {currentCurriculumDay > 1 && (
                 <button
@@ -376,7 +403,7 @@ export default function DailyCheckInPanel({ progress, setProgress, setActiveTab,
                   title="¿Estudiando de noche o listo para avanzar? Desbloquea de inmediato las misiones del siguiente día"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Empezar Nuevo Día Ahora (Día {currentCurriculumDay + 1}) →</span>
+                  <span>Empezar Nuevo Día Ahora (Día {nextUncompletedDay}) →</span>
                 </button>
               </div>
             )}
@@ -566,6 +593,36 @@ export default function DailyCheckInPanel({ progress, setProgress, setActiveTab,
           </div>
         </div>
 
+        {/* Banner de día completado si el usuario está visualizando un día que ya superó */}
+        {isCurrentDayDone && (
+          <div className="mt-4 mb-2 p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs animate-in fade-in">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xl">🎓</span>
+              <div>
+                <h4 className="font-serif font-bold text-sm text-emerald-950">
+                  ¡Ya superaste los contenidos del Día {currentCurriculumDay}!
+                </h4>
+                <p className="text-xs text-emerald-800 mt-0.5">
+                  Este día ya está acreditado en tu aprendizaje. Puedes repasar sus actividades libremente o continuar con tu día activo.
+                </p>
+              </div>
+            </div>
+            {nextUncompletedDay !== currentCurriculumDay && (
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = saveProgress({ curriculumDay: nextUncompletedDay });
+                  setProgress(updated);
+                }}
+                className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-black text-white font-serif font-bold text-xs shrink-0 cursor-pointer shadow-xs transition-all hover:scale-102 flex items-center gap-1.5"
+              >
+                <span>Avanzar al Día Pendiente (Día {nextUncompletedDay})</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Quest 1: Enfoque Temático de Hoy (Misión Estrella) */}
         <div className="divide-y divide-stone-100 mt-2">
           <div
@@ -685,14 +742,14 @@ export default function DailyCheckInPanel({ progress, setProgress, setActiveTab,
                 </span>
               </div>
               <p className="text-xs text-stone-600 mt-0.5">
-                Has cumplido todos los objetivos del challenge diario de hoy.
+                Has cumplido todos los objetivos didácticos del Día {currentCurriculumDay}. Tu aprendizaje quedará registrado y pasarás al Día {nextUncompletedDay}.
               </p>
             </div>
             <button
               onClick={onAddConsecutiveDay || handleCheckIn}
               className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-stone-900 hover:bg-black text-white font-serif font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 cursor-pointer shadow-lg hover:scale-102 transition-all shrink-0"
             >
-              <span>Añadir día consecutivo 📅</span>
+              <span>Añadir día consecutivo & Avanzar al Día {nextUncompletedDay} 📅</span>
             </button>
           </div>
         )}

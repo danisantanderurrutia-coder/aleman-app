@@ -20,7 +20,7 @@ import ProgressCalendarModal from './components/ProgressCalendarModal';
 import ClaraMentorModal from './components/ClaraMentorModal';
 import IndieKaraokeTrainer from './components/IndieKaraokeTrainer';
 import YodaSyntaxTrainer from './components/YodaSyntaxTrainer';
-import { getProgress, saveProgress, addXP, getLocalDateString, getTodayDate } from './utils/storage';
+import { getProgress, saveProgress, addXP, getLocalDateString, getTodayDate, getNextUncompletedCurriculumDay } from './utils/storage';
 import confetti from 'canvas-confetti';
 
 export default function App() {
@@ -57,7 +57,10 @@ export default function App() {
     const completedDays = progress.completedCurriculumDays || [];
     const newCompletedDays = completedDays.includes(currentCurriculumDay)
       ? completedDays
-      : [...completedDays, currentCurriculumDay];
+      : [...completedDays, currentCurriculumDay].sort((a, b) => a - b);
+
+    // Calcular el siguiente día de estudio pendiente (mantiene el progreso didáctico)
+    const nextCurriculumDay = getNextUncompletedCurriculumDay(newCompletedDays, currentCurriculumDay);
 
     const calendarLogs = progress.calendarLogs || {};
     const existingLog = calendarLogs[todayDate] || {};
@@ -66,6 +69,7 @@ export default function App() {
       [checkInKey]: true,
       streak: newStreak,
       lastActiveDate: todayDate,
+      curriculumDay: nextCurriculumDay,
       completedCurriculumDays: newCompletedDays,
       calendarLogs: {
         ...calendarLogs,
