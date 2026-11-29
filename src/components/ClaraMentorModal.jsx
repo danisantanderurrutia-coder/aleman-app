@@ -167,7 +167,7 @@ export default function ClaraMentorModal({ isOpen, onClose, progress, setActiveT
 
                   <div className="p-4 rounded-xl bg-purple-50/70 border border-purple-200">
                     <div className="text-xs font-mono font-bold text-purple-700 uppercase">Día 3 • Conexión</div>
-                    <div className="font-serif font-bold text-purple-950 text-sm mt-1">Citas & Objetos de Tandem</div>
+                    <div className="font-serif font-bold text-purple-950 text-sm mt-1">Café & Objetos de Tandem</div>
                     <p className="text-[11px] text-purple-900 mt-1 leading-normal">
                       Usas acusativo para pedir el café y dativo para darme mi cuaderno (<strong>Ich gebe dir das Buch</strong>).
                     </p>
@@ -368,7 +368,7 @@ export default function ClaraMentorModal({ isOpen, onClose, progress, setActiveT
                   </div>
                   <p className="text-xs text-stone-600 leading-relaxed font-sans">
                     • <strong>Gramática:</strong> Partículas de naturalidad alemana (<em>doch, mal, ja, denn</em>). Pasado conversacional (Perfekt mit haben/sein).<br />
-                    • <strong>Simulador:</strong> Citas completas en Kreuzberg, canciones indie sin subtítulos y diagnóstico final.
+                    • <strong>Simulador:</strong> Encuentros de tándem en Kreuzberg, canciones indie sin subtítulos y diagnóstico final.
                   </p>
                 </div>
               </div>

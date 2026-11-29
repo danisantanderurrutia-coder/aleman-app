@@ -6,19 +6,30 @@ import { Puzzle, Check, X, RotateCcw, Volume2, ArrowRight, ArrowLeft, Bookmark, 
 import confetti from 'canvas-confetti';
 import YodaSyntaxTrainer from './YodaSyntaxTrainer';
 
-export default function SentenceTrainer({ progress, setProgress, setActiveTab, onOpenCalendar, onAddConsecutiveDay }) {
+export default function SentenceTrainer({ 
+  progress, 
+  setProgress, 
+  setActiveTab, 
+  onOpenCalendar, 
+  onAddConsecutiveDay,
+  puzzlesData,
+  quotesData,
+  storyData,
+  edition = 'es_de'
+}) {
+  const puzzles = (puzzlesData && puzzlesData.length > 0) ? puzzlesData : sentencePuzzles;
   const [mode, setMode] = useState('builder'); // 'builder' | 'yoda'
   const completedList = progress.completedSentences || [];
   
   // Iniciar en la primera oración no completada por el usuario (o en la 0 si ya completó todas)
-  const firstIncompleteIdx = sentencePuzzles.findIndex(p => !completedList.includes(p.id));
+  const firstIncompleteIdx = puzzles.findIndex(p => !completedList.includes(p.id));
   const [puzzleIdx, setPuzzleIdx] = useState(firstIncompleteIdx !== -1 ? firstIncompleteIdx : 0);
   
   const [shuffledTokens, setShuffledTokens] = useState([]);
   const [userTokens, setUserTokens] = useState([]);
   const [status, setStatus] = useState('idle');
 
-  const currentPuzzle = sentencePuzzles[puzzleIdx] || sentencePuzzles[0];
+  const currentPuzzle = puzzles[puzzleIdx] || puzzles[0];
   const isCurrentCompleted = completedList.includes(currentPuzzle.id);
 
   const todayDate = getTodayDate();
@@ -98,11 +109,11 @@ export default function SentenceTrainer({ progress, setProgress, setActiveTab, o
   };
 
   const handleNext = () => {
-    setPuzzleIdx((prev) => (prev + 1) % sentencePuzzles.length);
+    setPuzzleIdx((prev) => (prev + 1) % puzzles.length);
   };
 
   const handlePrev = () => {
-    setPuzzleIdx((prev) => (prev - 1 + sentencePuzzles.length) % sentencePuzzles.length);
+    setPuzzleIdx((prev) => (prev - 1 + puzzles.length) % puzzles.length);
   };
 
   return (
@@ -124,7 +135,7 @@ export default function SentenceTrainer({ progress, setProgress, setActiveTab, o
 
         <div className="flex items-center gap-2">
           <span className="text-xs font-mono font-semibold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
-            ✓ {completedList.length} de {sentencePuzzles.length} Superadas
+            ✓ {completedList.length} de {puzzles.length} Superadas
           </span>
         </div>
       </div>
@@ -151,19 +162,24 @@ export default function SentenceTrainer({ progress, setProgress, setActiveTab, o
           }`}
         >
           <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-          <span>🪐 Entendiendo a Yoda (Yoda-Deutsch)</span>
+          <span>{edition === 'de_es' ? '🪐 Subjuntivo & Satzbau' : '🪐 Entendiendo a Yoda (Yoda-Deutsch)'}</span>
         </button>
       </div>
 
       {mode === 'yoda' ? (
-        <YodaSyntaxTrainer setActiveTab={setActiveTab} />
+        <YodaSyntaxTrainer 
+          setActiveTab={setActiveTab}
+          quotesData={quotesData}
+          storyData={storyData}
+          edition={edition}
+        />
       ) : (
         <>
           {/* Selector de Oraciones (Pills de navegación rápida para no repetir siempre la misma) */}
           <div className="mb-6 p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs">
         <div className="flex items-center justify-between gap-2 mb-2">
           <span className="text-[11px] font-mono font-bold text-stone-500 uppercase tracking-wider">
-            Selecciona cualquier reto ({sentencePuzzles.length} disponibles):
+            Selecciona cualquier reto ({puzzles.length} disponibles):
           </span>
           <div className="flex items-center gap-1">
             <button
@@ -184,7 +200,7 @@ export default function SentenceTrainer({ progress, setProgress, setActiveTab, o
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-          {sentencePuzzles.map((p, idx) => {
+          {puzzles.map((p, idx) => {
             const isCompleted = completedList.includes(p.id);
             const isCurrent = idx === puzzleIdx;
             return (
@@ -348,7 +364,7 @@ export default function SentenceTrainer({ progress, setProgress, setActiveTab, o
               onClick={handleNext}
               className="px-6 py-3 rounded-xl font-medium text-xs bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 flex items-center gap-2 cursor-pointer shadow-2xs"
             >
-              <span>Siguiente Cláusula ({puzzleIdx + 1}/{sentencePuzzles.length})</span>
+              <span>Siguiente Cláusula ({puzzleIdx + 1}/{puzzles.length})</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}

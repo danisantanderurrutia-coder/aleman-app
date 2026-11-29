@@ -8,18 +8,25 @@ import {
   ShieldCheck, Compass
 } from 'lucide-react';
 
-export default function CognatesTrainer() {
-  const [activeSubTab, setActiveSubTab] = useState('false_friends'); // 'false_friends' | 'spanish_allies' | 'phonetic_en' | 'latin_es' | 'universal' | 'quiz'
+export default function CognatesTrainer({ cognatesData: cognatesDataProp, edition = 'es_de' }) {
+  const activeData = cognatesDataProp || cognatesData;
+  const isContrastiveEdition = edition === 'de_es' || edition === 'en_de';
+
+  const [activeSubTab, setActiveSubTab] = useState('false_friends'); // 'false_friends' | 'spanish_allies' | 'phonetic_en' | 'latin_es' | 'universal' | 'quiz' | 'bridges' | 'cognates'
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPhoneticRule, setSelectedPhoneticRule] = useState(cognatesData.phoneticRulesEn[0].id);
-  const [selectedLatinFormula, setSelectedLatinFormula] = useState(cognatesData.latinSuffixFormulas[0].id);
+  
+  const phoneticRules = activeData.phoneticRulesEn || [];
+  const latinFormulas = activeData.latinSuffixFormulas || [];
+  
+  const [selectedPhoneticRule, setSelectedPhoneticRule] = useState(phoneticRules[0]?.id || '');
+  const [selectedLatinFormula, setSelectedLatinFormula] = useState(latinFormulas[0]?.id || '');
 
   const [quizIdx, setQuizIdx] = useState(0);
   const [selectedQuizAnswer, setSelectedQuizAnswer] = useState(null);
   const [isQuizChecked, setIsQuizChecked] = useState(false);
 
-  // Expanded Quiz items
-  const quizItems = [
+  // Fallback Quiz items
+  const defaultQuizItems = [
     { word: 'die Fabrik', isFalseFriend: false, trueMeaning: 'La fábrica (¡cognado real con el español! La trampa de "fabric = tela" solo existe si piensas en inglés)', falseMeaning: 'Tela o tejido (eso es der Stoff)' },
     { word: 'sensibel', isFalseFriend: false, trueMeaning: 'Sensible / empático / delicado (¡cognado directo con el español! En inglés sensible = sensato/vernünftig)', falseMeaning: 'Sensato o prudente (eso es vernünftig)' },
     { word: 'eventuell', isFalseFriend: false, trueMeaning: 'Posiblemente / contingente (¡cognado real con español "eventual"! En inglés "eventually" significa al final)', falseMeaning: 'Al final / a la larga (eso es schließlich)' },
@@ -43,6 +50,7 @@ export default function CognatesTrainer() {
     { word: 'die Universität', isFalseFriend: false, trueMeaning: 'La universidad (sufijo -dad = -tät)', falseMeaning: 'Otra cosa' }
   ];
 
+  const quizItems = activeData.quizQuestions && activeData.quizQuestions.length > 0 ? activeData.quizQuestions : defaultQuizItems;
   const currentQuiz = quizItems[quizIdx] || quizItems[0];
 
   const handleQuizChoice = (choice) => {
@@ -66,45 +74,62 @@ export default function CognatesTrainer() {
   const q = searchQuery.toLowerCase().trim();
 
   // Filtered False Friends
-  const filteredFalseFriends = cognatesData.falseFriends.filter(ff => 
-    ff.german.toLowerCase().includes(q) || 
-    ff.actualMeaning.toLowerCase().includes(q) || 
-    ff.looksLikeEn.toLowerCase().includes(q) || 
-    ff.looksLikeEs.toLowerCase().includes(q)
+  const rawFalseFriends = activeData.falseFriends || [];
+  const filteredFalseFriends = rawFalseFriends.filter(ff => 
+    (ff.german || '').toLowerCase().includes(q) || 
+    (ff.actualMeaning || '').toLowerCase().includes(q) || 
+    (ff.looksLikeEn || '').toLowerCase().includes(q) || 
+    (ff.looksLikeEs || '').toLowerCase().includes(q)
   );
 
   // Filtered Spanish Allies (English Traps)
-  const filteredSpanishAllies = (cognatesData.spanishTrueFriendsEnglishTrap || []).filter(item => 
-    item.german.toLowerCase().includes(q) || 
-    item.spanishFriend.toLowerCase().includes(q) || 
-    item.englishTrap.toLowerCase().includes(q) || 
-    item.exactMeaning.toLowerCase().includes(q)
+  const rawAllies = activeData.spanishTrueFriendsEnglishTrap || [];
+  const filteredSpanishAllies = rawAllies.filter(item => 
+    (item.german || '').toLowerCase().includes(q) || 
+    (item.spanishFriend || '').toLowerCase().includes(q) || 
+    (item.englishTrap || '').toLowerCase().includes(q) || 
+    (item.exactMeaning || '').toLowerCase().includes(q)
   );
 
   // Active phonetic rule
-  const activePhoneticRule = cognatesData.phoneticRulesEn.find(r => r.id === selectedPhoneticRule) || cognatesData.phoneticRulesEn[0];
-  const filteredPhoneticExamples = activePhoneticRule.examples.filter(ex => 
-    ex.de.toLowerCase().includes(q) || 
-    ex.en.toLowerCase().includes(q) || 
-    ex.es.toLowerCase().includes(q)
+  const activePhoneticRule = phoneticRules.find(r => r.id === selectedPhoneticRule) || phoneticRules[0] || { examples: [] };
+  const filteredPhoneticExamples = (activePhoneticRule.examples || []).filter(ex => 
+    (ex.de || '').toLowerCase().includes(q) || 
+    (ex.en || '').toLowerCase().includes(q) || 
+    (ex.es || '').toLowerCase().includes(q)
   );
 
   // Active Latin formula
-  const activeLatinFormula = cognatesData.latinSuffixFormulas.find(f => f.id === selectedLatinFormula) || cognatesData.latinSuffixFormulas[0];
-  const filteredLatinExamples = activeLatinFormula.examples.filter(ex => 
-    ex.de.toLowerCase().includes(q) || 
-    ex.es.toLowerCase().includes(q)
+  const activeLatinFormula = latinFormulas.find(f => f.id === selectedLatinFormula) || latinFormulas[0] || { examples: [] };
+  const filteredLatinExamples = (activeLatinFormula.examples || []).filter(ex => 
+    (ex.de || '').toLowerCase().includes(q) || 
+    (ex.es || '').toLowerCase().includes(q)
   );
 
   // Universal twins & triangles
   const allUniversal = [
-    ...cognatesData.directEnglishTwins.map(t => ({ de: t.de, en: t.en, es: t.es, note: 'Gemelo Germánico Inglés' })),
-    ...cognatesData.universalTriangles
+    ...(activeData.directEnglishTwins || []).map(t => ({ de: t.de, en: t.en, es: t.es, note: 'Gemelo Germánico Inglés' })),
+    ...(activeData.universalTriangles || [])
   ];
   const filteredUniversal = allUniversal.filter(item => 
-    item.de.toLowerCase().includes(q) || 
-    item.en.toLowerCase().includes(q) || 
-    item.es.toLowerCase().includes(q)
+    (item.de || '').toLowerCase().includes(q) || 
+    (item.en || '').toLowerCase().includes(q) || 
+    (item.es || '').toLowerCase().includes(q)
+  );
+
+  // Contrastive edition bridges and cognates
+  const bridgesList = activeData.germanicBridges || [];
+  const filteredBridges = bridgesList.filter(b => 
+    (b.title || '').toLowerCase().includes(q) ||
+    (b.rule || '').toLowerCase().includes(q)
+  );
+
+  const cognatesList = activeData.trueCognates || [];
+  const filteredCognates = cognatesList.filter(c => 
+    (c.de || '').toLowerCase().includes(q) ||
+    (c.en || '').toLowerCase().includes(q) ||
+    (c.es || '').toLowerCase().includes(q) ||
+    (c.note || '').toLowerCase().includes(q)
   );
 
   return (
@@ -122,78 +147,132 @@ export default function CognatesTrainer() {
           Ya conoces más del 40% del vocabulario alemán. El inglés te regala las raíces germánicas cotidianas mediante leyes de mutación fonética (<code className="font-mono bg-stone-100 px-1 py-0.5 rounded">T → SS</code>, <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">P → PF</code>, <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">K → CH</code>); y el español te regala miles de términos cultos a través de 8 fórmulas morfológicas mágicas (<code className="font-mono bg-stone-100 px-1 py-0.5 rounded">-tion</code>, <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">-tät</code>, <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">-ieren</code>).
         </p>
 
-        {/* 6 Main Subtabs */}
+        {/* Main Subtabs */}
         <div className="flex items-center gap-2 mt-6 overflow-x-auto pb-2">
-          <button
-            onClick={() => setActiveSubTab('false_friends')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
-              activeSubTab === 'false_friends'
-                ? 'bg-stone-900 text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
-            }`}
-          >
-            <Ghost className="w-4 h-4 text-amber-400" />
-            <span>Falsos Amigos Reales ({cognatesData.falseFriends.length})</span>
-          </button>
+          {isContrastiveEdition ? (
+            <>
+              <button
+                onClick={() => setActiveSubTab('false_friends')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
+                  activeSubTab === 'false_friends'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                }`}
+              >
+                <Ghost className="w-4 h-4 text-amber-400" />
+                <span>{edition === 'de_es' ? 'Falsche Freunde' : 'False Friends'} ({rawFalseFriends.length})</span>
+              </button>
 
-          <button
-            onClick={() => setActiveSubTab('spanish_allies')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
-              activeSubTab === 'spanish_allies'
-                ? 'bg-stone-900 text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            <span>🇪🇸 Amigos en Español / Trampas en Inglés ({cognatesData.spanishTrueFriendsEnglishTrap.length})</span>
-          </button>
+              <button
+                onClick={() => setActiveSubTab('bridges')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
+                  activeSubTab === 'bridges'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                }`}
+              >
+                <Globe className="w-4 h-4 text-blue-500" />
+                <span>{edition === 'de_es' ? 'Brücken & Gesetzmäßigkeiten' : 'Germanic Bridges & Rules'} ({bridgesList.length})</span>
+              </button>
 
-          <button
-            onClick={() => setActiveSubTab('phonetic_en')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
-              activeSubTab === 'phonetic_en'
-                ? 'bg-stone-900 text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
-            }`}
-          >
-            <Globe className="w-4 h-4 text-blue-500" />
-            <span>🇬🇧 7 Leyes Fonéticas con el Inglés (90+ Palabras)</span>
-          </button>
+              <button
+                onClick={() => setActiveSubTab('cognates')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
+                  activeSubTab === 'cognates'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                }`}
+              >
+                <Layers className="w-4 h-4 text-purple-600" />
+                <span>{edition === 'de_es' ? 'Echte Kognaten & Wortpaare' : 'True Cognates'} ({cognatesList.length})</span>
+              </button>
 
-          <button
-            onClick={() => setActiveSubTab('latin_es')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
-              activeSubTab === 'latin_es'
-                ? 'bg-stone-900 text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-emerald-600" />
-            <span>🇪🇸 8 Fórmulas Latinas con el Español (100+ Palabras)</span>
-          </button>
+              <button
+                onClick={() => setActiveSubTab('quiz')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
+                  activeSubTab === 'quiz'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                }`}
+              >
+                <Sparkles className="w-4 h-4 text-amber-500" />
+                <span>Quiz ({quizItems.length})</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => setActiveSubTab('false_friends')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
+                  activeSubTab === 'false_friends'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                }`}
+              >
+                <Ghost className="w-4 h-4 text-amber-400" />
+                <span>Falsos Amigos Reales ({rawFalseFriends.length})</span>
+              </button>
 
-          <button
-            onClick={() => setActiveSubTab('universal')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
-              activeSubTab === 'universal'
-                ? 'bg-stone-900 text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
-            }`}
-          >
-            <Layers className="w-4 h-4 text-purple-600" />
-            <span>🌐 Gemelos & Triángulos Universales ({allUniversal.length})</span>
-          </button>
+              <button
+                onClick={() => setActiveSubTab('spanish_allies')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
+                  activeSubTab === 'spanish_allies'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                <span>🇪🇸 Amigos en Español / Trampas en Inglés ({rawAllies.length})</span>
+              </button>
 
-          <button
-            onClick={() => setActiveSubTab('quiz')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
-              activeSubTab === 'quiz'
-                ? 'bg-stone-900 text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
-            }`}
-          >
-            <span>Detector Fantasma (Quiz)</span>
-          </button>
+              <button
+                onClick={() => setActiveSubTab('phonetic_en')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
+                  activeSubTab === 'phonetic_en'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                }`}
+              >
+                <Globe className="w-4 h-4 text-blue-500" />
+                <span>🇬🇧 7 Leyes Fonéticas con el Inglés (90+ Palabras)</span>
+              </button>
+
+              <button
+                onClick={() => setActiveSubTab('latin_es')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
+                  activeSubTab === 'latin_es'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                }`}
+              >
+                <Sparkles className="w-4 h-4 text-emerald-600" />
+                <span>🇪🇸 8 Fórmulas Latinas con el Español (100+ Palabras)</span>
+              </button>
+
+              <button
+                onClick={() => setActiveSubTab('universal')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
+                  activeSubTab === 'universal'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                }`}
+              >
+                <Layers className="w-4 h-4 text-purple-600" />
+                <span>🌐 Gemelos & Triángulos Universales ({allUniversal.length})</span>
+              </button>
+
+              <button
+                onClick={() => setActiveSubTab('quiz')}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer shrink-0 ${
+                  activeSubTab === 'quiz'
+                    ? 'bg-stone-900 text-white shadow-xs'
+                    : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
+                }`}
+              >
+                <span>Detector Fantasma (Quiz)</span>
+              </button>
+            </>
+          )}
         </div>
 
         {/* Global Search Bar */}
@@ -593,6 +672,88 @@ export default function CognatesTrainer() {
                   className="p-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 border border-stone-200 cursor-pointer shrink-0"
                   title="Pronunciar"
                 >
+                  <Volume2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* VIEW: BRIDGES (for contrastive editions) */}
+      {/* ========================================================================= */}
+      {activeSubTab === 'bridges' && (
+        <div className="space-y-6">
+          <div className="p-6 rounded-2xl bg-blue-50/80 border border-blue-200 text-xs text-blue-950 flex items-start gap-3">
+            <Globe className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+            <div className="leading-relaxed">
+              <strong>{edition === 'de_es' ? 'Brücken- und Wortbildungsregeln:' : 'Linguistic Conversion Rules:'}</strong>{' '}
+              {edition === 'de_es'
+                ? 'Systematische morphologische Korrespondenzen zwischen dem Deutschen und dem Spanischen.'
+                : 'Systematic phonetic and morphological correspondences between English and German.'}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredBridges.map((b) => (
+              <div key={b.id} className="p-6 rounded-3xl bg-white border border-stone-200 shadow-2xs space-y-4">
+                <h4 className="font-serif font-bold text-lg text-stone-900 border-b border-stone-100 pb-2">
+                  {b.title}
+                </h4>
+                <p className="text-xs text-stone-600 leading-relaxed font-sans">
+                  {b.rule}
+                </p>
+                <div className="space-y-2 pt-2">
+                  {(b.examples || []).map((ex, idx) => (
+                    <div key={idx} className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between text-xs font-mono">
+                      <span className="font-bold text-stone-900">{ex.de}</span>
+                      <span className="text-stone-500">↔</span>
+                      <span className="text-stone-700">{ex.en}</span>
+                      <button onClick={() => speechService.speak(ex.de)} className="p-1 text-stone-400 hover:text-stone-700">
+                        <Volume2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* VIEW: TRUE COGNATES (for contrastive editions) */}
+      {/* ========================================================================= */}
+      {activeSubTab === 'cognates' && (
+        <div className="space-y-6">
+          <div className="p-6 rounded-2xl bg-purple-50/80 border border-purple-200 text-xs text-purple-950 flex items-start gap-3">
+            <Layers className="w-5 h-5 text-purple-600 shrink-0 mt-0.5" />
+            <div className="leading-relaxed">
+              <strong>{edition === 'de_es' ? 'Transparente Kognaten:' : 'True Cognate Twins:'}</strong>{' '}
+              {edition === 'de_es'
+                ? 'Wörter mit gemeinsamer etymologischer Wurzel, die du sofort fehlerfrei verstehen kannst.'
+                : 'Direct cognates sharing Germanic roots or international Latin/Greek heritage.'}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+            {filteredCognates.map((c, idx) => (
+              <div key={idx} className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-base font-serif font-bold text-stone-900 block leading-tight">{c.de}</span>
+                  <div className="flex items-center gap-2 text-[11px] font-mono text-stone-500 mt-1">
+                    <span>{c.en}</span>
+                    {c.es && (
+                      <>
+                        <span>•</span>
+                        <span>{c.es}</span>
+                      </>
+                    )}
+                  </div>
+                  {c.note && <span className="text-[10px] text-amber-800 font-sans mt-1 block">{c.note}</span>}
+                </div>
+                <button onClick={() => speechService.speak(c.de)} className="p-2 rounded-xl bg-stone-50 hover:bg-stone-100 text-stone-600 border border-stone-200 shrink-0 cursor-pointer" title="Pronunciar">
                   <Volume2 className="w-3.5 h-3.5" />
                 </button>
               </div>

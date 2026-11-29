@@ -9,12 +9,20 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
-export default function IndieKaraokeTrainer({ progress, setProgress }) {
-  const [selectedSongId, setSelectedSongId] = useState(indieSongs[0].id);
+export default function IndieKaraokeTrainer({ progress, setProgress, songsData, edition = 'es_de' }) {
+  const songs = (songsData && songsData.length > 0) ? songsData : indieSongs;
+  const [selectedSongId, setSelectedSongId] = useState(songs[0]?.id || 'zukunft_pink');
   const [activeViewMode, setActiveViewMode] = useState('didactic'); // 'didactic' | 'singalong'
   const [activeSpokenLine, setActiveSpokenLine] = useState(null);
 
-  const activeSong = indieSongs.find(s => s.id === selectedSongId) || indieSongs[0];
+  React.useEffect(() => {
+    if (!songs.some(s => s.id === selectedSongId)) {
+      setSelectedSongId(songs[0]?.id || 'zukunft_pink');
+      setActiveSpokenLine(null);
+    }
+  }, [songs, selectedSongId]);
+
+  const activeSong = songs.find(s => s.id === selectedSongId) || songs[0] || {};
   const completedSongs = progress.completedSongs || [];
   const isSongCompleted = completedSongs.includes(activeSong.id);
 
@@ -55,7 +63,7 @@ export default function IndieKaraokeTrainer({ progress, setProgress }) {
 
         {/* Song Selector Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 mt-6">
-          {indieSongs.map((s) => {
+          {songs.map((s) => {
             const isSelected = s.id === activeSong.id;
             const isDone = completedSongs.includes(s.id);
 

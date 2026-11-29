@@ -13,7 +13,20 @@ import confetti from 'canvas-confetti';
 import ProgressionRoadmap from './ProgressionRoadmap';
 import { dailySprintsData } from '../data/dailySprint';
 
-export default function DailyCheckInPanel({ progress, setProgress, setActiveTab, onOpenCalendar, onAddConsecutiveDay, onOpenClaraMentor }) {
+export default function DailyCheckInPanel({
+  progress,
+  setProgress,
+  setActiveTab,
+  onOpenCalendar,
+  onAddConsecutiveDay,
+  onOpenClaraMentor,
+  edition = 'es_de',
+  sprintsData,
+  pillarsData,
+  roadmapData,
+  milestonesData
+}) {
+  const activeSprints = sprintsData || dailySprintsData;
   const todayDate = getTodayDate();
   const checkInKey = `daily_checkin_${todayDate}`;
   const isCheckedInToday = !!progress[checkInKey];
@@ -29,7 +42,12 @@ export default function DailyCheckInPanel({ progress, setProgress, setActiveTab,
 
   // Day of week for calendar display
   const dayOfWeekIdx = new Date().getDay();
-  const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const dayNamesByEdition = {
+    es_de: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+    de_es: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+    en_de: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  };
+  const dayNames = dayNamesByEdition[edition] || dayNamesByEdition.es_de;
   const dayName = dayNames[dayOfWeekIdx];
 
   // User Study Day Progression (Día 1, 2, 3...) - NO atado a qué día de la semana sea
@@ -38,8 +56,8 @@ export default function DailyCheckInPanel({ progress, setProgress, setActiveTab,
   const isCurrentDayDone = completedCurriculumDays.includes(currentCurriculumDay);
   const nextUncompletedDay = getNextUncompletedCurriculumDay(completedCurriculumDays, currentCurriculumDay);
 
-  const sprintIndex = (currentCurriculumDay - 1) % dailySprintsData.length;
-  const todaySprintTheme = dailySprintsData[sprintIndex] || dailySprintsData[0];
+  const sprintIndex = (currentCurriculumDay - 1) % activeSprints.length;
+  const todaySprintTheme = activeSprints[sprintIndex] || activeSprints[0];
 
   // Daily Quests calculation based on user progress today
   const dailyQuestsKey = `quests_${todayDate}`;
@@ -69,12 +87,16 @@ export default function DailyCheckInPanel({ progress, setProgress, setActiveTab,
       actionLabel: 'Completar Ejercicios →'
     },
     3: { 
-      focus: 'Citas & Conexión con Clara', 
-      desc: 'Practica tu encanto, pide un café y utiliza objetos situacionales en Flirt & Date.', 
+      focus: edition === 'de_es' ? 'Sprachtandem & Alltag auf Spanisch' : edition === 'en_de' ? 'Café & Sprachtandem in Berlin' : 'Café & Tandem en Berlín', 
+      desc: edition === 'de_es'
+        ? 'Übe natürliche Gespräche im Café und verwende Schlüsselobjekte im interaktiven Tandem-Simulator.'
+        : edition === 'en_de'
+          ? 'Practice natural social conversations, order coffee, and use situational items in Café & Tandem.'
+          : 'Practica conversaciones amigables, pide un café y utiliza objetos situacionales en Café & Tandem.', 
       tab: 'dating', 
       icon: Heart,
-      badge: 'Simulación Real ❤️',
-      actionLabel: 'Iniciar Cita →'
+      badge: 'Café & Tandem ☕',
+      actionLabel: edition === 'de_es' ? 'Tandem starten →' : edition === 'en_de' ? 'Start Tandem →' : 'Iniciar Tandem →'
     },
     4: { 
       focus: 'Falsos Amigos & Cazafantasmas 👻', 
@@ -755,106 +777,102 @@ export default function DailyCheckInPanel({ progress, setProgress, setActiveTab,
         )}
       </div>
 
-      {/* Los 4 Pilares del Alemán (Acceso Directo y Estatus) */}
+      {/* Los 4 Pilares Estructurales (Adaptados a la Morfología de la Edición Activa) */}
       <div className="mt-8 p-8 rounded-3xl bg-white border border-stone-200 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-100">
           <div>
             <span className="text-xs font-mono font-bold text-stone-400 uppercase tracking-widest">
-              Grammatische Säulen • Los 4 Pilares Estructurales
+              {edition === 'de_es'
+                ? 'Strukturelle Säulen • Die 4 Säulen des Spanischen (für Deutsche)'
+                : edition === 'en_de'
+                  ? 'Grammatische Säulen • The 4 Structural Pillars of German'
+                  : 'Grammatische Säulen • Los 4 Pilares Estructurales'}
             </span>
             <h3 className="text-xl font-serif font-bold text-stone-900 mt-0.5">
-              Pilares Lingüísticos Fundamentales en la App
+              {edition === 'de_es'
+                ? 'Kontrastive Kernphänomene des Spanischen'
+                : edition === 'en_de'
+                  ? 'Core Contrastive Pillars in the Platform'
+                  : 'Pilares Lingüísticos Fundamentales en la App'}
             </h3>
           </div>
           <span className="text-xs font-mono px-3 py-1 rounded-full bg-stone-100 text-stone-700 font-semibold border border-stone-200 self-start sm:self-auto">
-            100% Integrados & Activos
+            {edition === 'de_es' ? '100% Kontrastiv DE➔ES' : edition === 'en_de' ? '100% Contrastive EN➔DE' : '100% Integrados & Activos'}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-          {/* Pillar 1: Partículas Modales */}
-          <div 
-            onClick={() => setActiveTab('grammar')}
-            className="p-5 rounded-2xl bg-stone-50/70 border border-stone-200 hover:border-stone-400 hover:bg-stone-50 transition-all cursor-pointer group"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-mono text-xs font-bold">1</span>
-              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Cap. 7</span>
-            </div>
-            <h4 className="font-serif font-bold text-stone-900 text-sm group-hover:text-amber-800 transition-colors">
-              Partículas Modales
-            </h4>
-            <p className="text-[11px] text-stone-500 mt-1 leading-relaxed">
-              <em>doch, mal, denn, ja, eigentlich, eben/halt</em>. El matiz para sonar empático y nativo.
-            </p>
-            <div className="mt-3 flex items-center gap-1 text-[11px] font-mono font-semibold text-stone-700 group-hover:text-stone-950">
-              <span>Practicar</span>
-              <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-            </div>
-          </div>
-
-          {/* Pillar 2: Declinaciones */}
-          <div 
-            onClick={() => setActiveTab('grammar')}
-            className="p-5 rounded-2xl bg-stone-50/70 border border-stone-200 hover:border-stone-400 hover:bg-stone-50 transition-all cursor-pointer group"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center font-mono text-xs font-bold">2</span>
-              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Cap. 8</span>
-            </div>
-            <h4 className="font-serif font-bold text-stone-900 text-sm group-hover:text-blue-800 transition-colors">
-              Declinaciones
-            </h4>
-            <p className="text-[11px] text-stone-500 mt-1 leading-relaxed">
-              Artículos determinados, indeterminados y desinencias de adjetivos débil, mixta y fuerte.
-            </p>
-            <div className="mt-3 flex items-center gap-1 text-[11px] font-mono font-semibold text-stone-700 group-hover:text-stone-950">
-              <span>Practicar</span>
-              <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-            </div>
-          </div>
-
-          {/* Pillar 3: Géneros de los Sustantivos */}
-          <div 
-            onClick={() => setActiveTab('articles')}
-            className="p-5 rounded-2xl bg-stone-50/70 border border-stone-200 hover:border-stone-400 hover:bg-stone-50 transition-all cursor-pointer group"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-mono text-xs font-bold">3</span>
-              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Módulo</span>
-            </div>
-            <h4 className="font-serif font-bold text-stone-900 text-sm group-hover:text-emerald-800 transition-colors">
-              Géneros (Der • Die • Das)
-            </h4>
-            <p className="text-[11px] text-stone-500 mt-1 leading-relaxed">
-              Reglas morfológicas (-ung, -heit, -or, -chen), colores asociados y juego de velocidad.
-            </p>
-            <div className="mt-3 flex items-center gap-1 text-[11px] font-mono font-semibold text-stone-700 group-hover:text-stone-950">
-              <span>Entrenar</span>
-              <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-            </div>
-          </div>
-
-          {/* Pillar 4: Casos Gramaticales */}
-          <div 
-            onClick={() => setActiveTab('grammar')}
-            className="p-5 rounded-2xl bg-stone-50/70 border border-stone-200 hover:border-stone-400 hover:bg-stone-50 transition-all cursor-pointer group"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="w-7 h-7 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-mono text-xs font-bold">4</span>
-              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Cap. 1 & 8</span>
-            </div>
-            <h4 className="font-serif font-bold text-stone-900 text-sm group-hover:text-purple-800 transition-colors">
-              Casos Gramaticales
-            </h4>
-            <p className="text-[11px] text-stone-500 mt-1 leading-relaxed">
-              Nominativ, Akkusativ, Dativ, Genitiv y las 9 Wechselpräpositionen (Wohin vs. Wo).
-            </p>
-            <div className="mt-3 flex items-center gap-1 text-[11px] font-mono font-semibold text-stone-700 group-hover:text-stone-950">
-              <span>Dominar</span>
-              <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-            </div>
-          </div>
+          {(pillarsData && pillarsData.length > 0 ? pillarsData : [
+            {
+              num: 1,
+              badge: 'Cap. 7',
+              title: 'Partículas Modales',
+              desc: 'doch, mal, denn, ja, eigentlich, eben/halt. El matiz para sonar empático y nativo.',
+              action: 'Practicar',
+              tab: 'grammar',
+              color: 'amber'
+            },
+            {
+              num: 2,
+              badge: 'Cap. 8',
+              title: 'Declinaciones',
+              desc: 'Artículos determinados, indeterminados y desinencias de adjetivos débil, mixta y fuerte.',
+              action: 'Practicar',
+              tab: 'grammar',
+              color: 'blue'
+            },
+            {
+              num: 3,
+              badge: 'Módulo',
+              title: 'Géneros (Der • Die • Das)',
+              desc: 'Reglas morfológicas (-ung, -heit, -or, -chen), colores asociados y juego de velocidad.',
+              action: 'Entrenar',
+              tab: 'articles',
+              color: 'emerald'
+            },
+            {
+              num: 4,
+              badge: 'Cap. 1 & 8',
+              title: 'Casos Gramaticales',
+              desc: 'Nominativ, Akkusativ, Dativ, Genitiv y las 9 Wechselpräpositionen (Wohin vs. Wo).',
+              action: 'Dominar',
+              tab: 'grammar',
+              color: 'purple'
+            }
+          ]).map((p, idx) => {
+            const colorStyles = [
+              'bg-amber-100 text-amber-800',
+              'bg-blue-100 text-blue-800',
+              'bg-emerald-100 text-emerald-800',
+              'bg-purple-100 text-purple-800'
+            ][idx % 4];
+            return (
+              <div
+                key={p.id || idx}
+                onClick={() => setActiveTab(p.tab || (idx === 2 ? 'articles' : 'grammar'))}
+                className="p-5 rounded-2xl bg-stone-50/70 border border-stone-200 hover:border-stone-400 hover:bg-stone-50 transition-all cursor-pointer group"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <span className={`w-7 h-7 rounded-lg ${colorStyles} flex items-center justify-center font-mono text-xs font-bold`}>
+                    {idx + 1}
+                  </span>
+                  <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    {p.badge || (edition === 'de_es' ? 'Kernmodul' : edition === 'en_de' ? 'Core Pillar' : 'Módulo')}
+                  </span>
+                </div>
+                <h4 className="font-serif font-bold text-stone-900 text-sm group-hover:text-amber-800 transition-colors">
+                  {p.title}
+                </h4>
+                <p className="text-[11px] text-stone-500 mt-1 leading-relaxed">
+                  {p.desc || p.subtitle || p.summary}
+                </p>
+                <div className="mt-3 flex items-center gap-1 text-[11px] font-mono font-semibold text-stone-700 group-hover:text-stone-950">
+                  <span>{p.action || (edition === 'de_es' ? 'Üben' : edition === 'en_de' ? 'Practice' : 'Practicar')}</span>
+                  <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -863,7 +881,10 @@ export default function DailyCheckInPanel({ progress, setProgress, setActiveTab,
         progress={progress} 
         setProgress={setProgress} 
         setActiveTab={setActiveTab} 
-        isEmbedded={true} 
+        isEmbedded={true}
+        edition={edition}
+        roadmapData={roadmapData}
+        milestonesData={milestonesData}
       />
     </div>
   );

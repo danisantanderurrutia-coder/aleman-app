@@ -13,8 +13,27 @@ import FormattedDossierView from './FormattedDossierView';
 import PossessivesMasterGuide from './PossessivesMasterGuide';
 import PronounsMasterGuide from './PronounsMasterGuide';
 
-export default function GrammarTrainer({ progress, setProgress, setActiveTab, onOpenCalendar, onAddConsecutiveDay }) {
-  const [selectedTopicId, setSelectedTopicId] = useState(grammarTopics[0].id);
+export default function GrammarTrainer({ 
+  progress, 
+  setProgress, 
+  setActiveTab, 
+  onOpenCalendar, 
+  onAddConsecutiveDay,
+  topicsData,
+  edition = 'es_de'
+}) {
+  const topics = (topicsData && topicsData.length > 0) ? topicsData : grammarTopics;
+  const [selectedTopicId, setSelectedTopicId] = useState(topics[0]?.id || 'articulos_casos');
+
+  React.useEffect(() => {
+    if (!topics.some(t => t.id === selectedTopicId)) {
+      setSelectedTopicId(topics[0]?.id || 'articulos_casos');
+      setActivePhase('genesis');
+      setCurrentExerciseIdx(0);
+      setSelectedOption(null);
+      setIsAnswerChecked(false);
+    }
+  }, [topics, selectedTopicId]);
   // Pedagogical Phase Tabs: 'genesis', 'tables', 'rayx', 'practice'
   const [activePhase, setActivePhase] = useState('genesis');
   
@@ -26,7 +45,7 @@ export default function GrammarTrainer({ progress, setProgress, setActiveTab, on
   // Active table tab within phase 2
   const [activeTableTab, setActiveTableTab] = useState('definite');
 
-  const topic = grammarTopics.find(t => t.id === selectedTopicId) || grammarTopics[0];
+  const topic = topics.find(t => t.id === selectedTopicId) || topics[0] || {};
   const exercises = topic.exercises || [];
   const currentExercise = exercises[currentExerciseIdx];
 
@@ -120,7 +139,7 @@ export default function GrammarTrainer({ progress, setProgress, setActiveTab, on
 
         {/* Horizontal Topic Selector Bar */}
         <div className="flex items-center gap-2 overflow-x-auto pb-3 pt-6 no-scrollbar">
-          {grammarTopics.map((item, index) => {
+          {topics.map((item, index) => {
             const isSelected = item.id === topic.id;
             const completedCount = (progress.completedGrammarExercises && progress.completedGrammarExercises[item.id] || []).length;
             const isFinished = completedCount === item.exercises.length && item.exercises.length > 0;

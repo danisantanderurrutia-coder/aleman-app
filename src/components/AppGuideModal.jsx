@@ -49,8 +49,8 @@ export default function AppGuideModal({ isOpen, onClose, setActiveTab }) {
     },
     {
       id: 'dating',
-      name: '❤️ Flirt & Date A2 (Simulador)',
-      desc: 'Simulador conversacional tipo Duolingo con corazones y medidor de encanto en citas reales en Berlín, Múnich y Hamburgo usando objetos clave.',
+      name: '☕ Café & Tandem A2 (Simulador Social)',
+      desc: 'Simulador conversacional interactivo en cafés, eventos de intercambio y espacios culturales en Berlín, Múnich y Hamburgo usando objetos clave.',
       tab: 'dating'
     },
     {
@@ -112,7 +112,7 @@ export default function AppGuideModal({ isOpen, onClose, setActiveTab }) {
             <li><strong>3 min:</strong> Completa tu meta del <em>Sprint de 7 Palabras</em> del día.</li>
             <li><strong>4 min:</strong> Lee 1 regla de <em>Gramática</em> y haz 2 ejercicios prácticos.</li>
             <li><strong>4 min:</strong> Juega una ronda en <em>Der • Die • Das</em> o <em>Cognados Fantasma 👻</em>.</li>
-            <li><strong>4 min:</strong> Practica una conversación en <em>Flirt & Date A2</em> o en <em>Situaciones Reales</em>.</li>
+            <li><strong>4 min:</strong> Practica una conversación en <em>Café & Tandem</em> o en <em>Situaciones Reales</em>.</li>
           </ol>
         </div>
 

@@ -8,15 +8,18 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
-export default function FlashcardsTrainer({ progress, setProgress }) {
+export default function FlashcardsTrainer({ progress, setProgress, vocabData, categoriesData, edition = 'es_de' }) {
+  const allVocab = (vocabData && vocabData.length > 0) ? vocabData : vocabularyList;
+  const allCats = (categoriesData && categoriesData.length > 0) ? categoriesData : vocabularyCategories;
+
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [autoPlayAudio, setAutoPlayAudio] = useState(true);
 
   const filteredCards = selectedCategory === 'all'
-    ? vocabularyList
-    : vocabularyList.filter(item => item.category === selectedCategory);
+    ? allVocab
+    : allVocab.filter(item => item.category === selectedCategory);
 
   const currentCard = filteredCards[currentIndex] || filteredCards[0];
   const masteredList = progress.masteredVocab || [];
@@ -102,13 +105,19 @@ export default function FlashcardsTrainer({ progress, setProgress }) {
 
           <div className="px-4 py-2 rounded-xl bg-white border border-stone-200 text-xs font-mono text-stone-700 flex items-center gap-2 shadow-2xs self-start">
             <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-            <span>{masteredList.length} de {vocabularyList.length} fichas memorizadas</span>
+            <span>
+              {edition === 'de_es'
+                ? `${masteredList.length} von ${allVocab.length} Vokabeln gemeistert`
+                : edition === 'en_de'
+                ? `${masteredList.length} of ${allVocab.length} flashcards mastered`
+                : `${masteredList.length} de ${allVocab.length} fichas memorizadas`}
+            </span>
           </div>
         </div>
 
         {/* Category Pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-          {vocabularyCategories.map((cat) => {
+          {allCats.map((cat) => {
             const isSelected = selectedCategory === cat.id;
             return (
               <button

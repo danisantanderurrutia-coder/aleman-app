@@ -1,16 +1,15 @@
 import React from 'react';
 import { 
   Sun, Compass, BookOpen, Layers, Dices, Puzzle, MessageSquare, 
-  Ghost, Calendar, Palette, Award, Library, BarChart3, Heart, Music, Sparkles 
+  Ghost, Calendar, Palette, Award, Library, BarChart3, Coffee, Music, Sparkles 
 } from 'lucide-react';
 
-export default function Navigation({ activeTab, setActiveTab }) {
-  // Botones limpios: solo título entre emojis, sin subtítulos
-  const tabs = [
+const TABS_BY_EDITION = {
+  es_de: [
     { id: 'checkin', label: '☀️ Día y Misiones ☀️', icon: Sun },
     { id: 'roadmap', label: '🗺️ Ruta B1/B2 🗺️', icon: Compass },
     { id: 'karaoke', label: '🎸 Indie Lyrics 🎸', icon: Music },
-    { id: 'dating', label: '❤️ Flirt & Date ❤️', icon: Heart },
+    { id: 'dating', label: '☕ Café & Tandem ☕', icon: Coffee },
     { id: 'sprint', label: '⚡ 7 Palabras ⚡', icon: Calendar },
     { id: 'grammar', label: '📖 Gramática A2 📖', icon: BookOpen },
     { id: 'flashcards', label: '🗂️ Léxico SRS 🗂️', icon: Layers },
@@ -23,13 +22,52 @@ export default function Navigation({ activeTab, setActiveTab }) {
     { id: 'test', label: '🏆 Test A2 🏆', icon: Award },
     { id: 'pedagogy', label: '📚 Biblioteca 📚', icon: Library },
     { id: 'dashboard', label: '📊 Dashboard 📊', icon: BarChart3 },
-  ];
+  ],
+  de_es: [
+    { id: 'checkin', label: '☀️ Tagesplan & 4 Säulen ☀️', icon: Sun },
+    { id: 'roadmap', label: '🗺️ Lernpfad A2➔B2 🗺️', icon: Compass },
+    { id: 'karaoke', label: '🎸 Indie Español 🎸', icon: Music },
+    { id: 'dating', label: '☕ Café & Tandem ☕', icon: Coffee },
+    { id: 'sprint', label: '⚡ 7-Wörter-Sprint ⚡', icon: Calendar },
+    { id: 'grammar', label: '📖 Spanische Grammatik 📖', icon: BookOpen },
+    { id: 'flashcards', label: '🗂️ Wortschatz SRS 🗂️', icon: Layers },
+    { id: 'articles', label: '⚖️ Ser • Estar • Hay ⚖️', icon: Dices },
+    { id: 'sentences', label: '🧱 Satzbau & Clíticos 🧱', icon: Puzzle },
+    { id: 'yoda', label: '🌀 Subjuntivo-Labor 🌀', icon: Sparkles },
+    { id: 'dialogues', label: '🎙️ Alltagssituationen 🎙️', icon: MessageSquare },
+    { id: 'cognates', label: '👻 Falsche Freunde 👻', icon: Ghost },
+    { id: 'pixel', label: '🎨 Pixel 8×8 🎨', icon: Palette },
+    { id: 'test', label: '🏆 Diagnose-Test 🏆', icon: Award },
+    { id: 'pedagogy', label: '📚 Methodik 📚', icon: Library },
+    { id: 'dashboard', label: '📊 Dashboard 📊', icon: BarChart3 },
+  ],
+  en_de: [
+    { id: 'checkin', label: '☀️ Daily & 4 Pillars ☀️', icon: Sun },
+    { id: 'roadmap', label: '🗺️ B1/B2 Roadmap 🗺️', icon: Compass },
+    { id: 'karaoke', label: '🎸 Indie Lyrics 🎸', icon: Music },
+    { id: 'dating', label: '☕ Café & Tandem ☕', icon: Coffee },
+    { id: 'sprint', label: '⚡ 7-Word Sprint ⚡', icon: Calendar },
+    { id: 'grammar', label: '📖 A2 Grammar 📖', icon: BookOpen },
+    { id: 'flashcards', label: '🗂️ SRS Lexicon 🗂️', icon: Layers },
+    { id: 'articles', label: '🎲 Der • Die • Das 🎲', icon: Dices },
+    { id: 'sentences', label: '🧱 V2 Syntax 🧱', icon: Puzzle },
+    { id: 'yoda', label: '🪐 Yoda-Deutsch 🪐', icon: Sparkles },
+    { id: 'dialogues', label: '🎙️ Dialogues 🎙️', icon: MessageSquare },
+    { id: 'cognates', label: '👻 Grimm & False Friends 👻', icon: Ghost },
+    { id: 'pixel', label: '🎨 8×8 Pixel 🎨', icon: Palette },
+    { id: 'test', label: '🏆 A2 Test 🏆', icon: Award },
+    { id: 'pedagogy', label: '📚 Pedagogy 📚', icon: Library },
+    { id: 'dashboard', label: '📊 Dashboard 📊', icon: BarChart3 },
+  ]
+};
+
+export default function Navigation({ activeTab, setActiveTab, edition = 'es_de' }) {
+  const tabs = TABS_BY_EDITION[edition] || TABS_BY_EDITION.es_de;
 
   return (
     <nav className="bg-white/90 border-b border-stone-200 px-6 py-2 sticky top-[69px] z-40 backdrop-blur-md">
       <div className="max-w-6xl mx-auto flex items-center justify-start overflow-x-auto gap-2 py-1 no-scrollbar">
         {tabs.map((tab) => {
-          const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
             <button

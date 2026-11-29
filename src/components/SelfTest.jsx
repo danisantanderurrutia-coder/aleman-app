@@ -8,13 +8,20 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
-export default function SelfTest({ progress, setProgress }) {
+export default function SelfTest({ progress, setProgress, testData, edition = 'es_de' }) {
+  const activeTest = testData || a2DiagnosticTest;
   const [currentQIdx, setCurrentQIdx] = useState(0);
   const [answers, setAnswers] = useState({}); // { [qId]: selectedOptionIndex }
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const questions = a2DiagnosticTest.questions;
-  const currentQ = questions[currentQIdx];
+  React.useEffect(() => {
+    setCurrentQIdx(0);
+    setAnswers({});
+    setIsSubmitted(false);
+  }, [testData]);
+
+  const questions = activeTest.questions || [];
+  const currentQ = questions[currentQIdx] || questions[0] || {};
 
   const handleSelectOption = (optIdx) => {
     if (isSubmitted) return;
@@ -46,8 +53,8 @@ export default function SelfTest({ progress, setProgress }) {
       }
     });
 
-    const scorePercent = Math.round((correctCount / questions.length) * 100);
-    if (scorePercent >= a2DiagnosticTest.passingScore) {
+    const scorePercent = Math.round((correctCount / (questions.length || 1)) * 100);
+    if (scorePercent >= (activeTest.passingScore || 80)) {
       addXP(50);
       confetti({
         particleCount: 80,
@@ -67,8 +74,8 @@ export default function SelfTest({ progress, setProgress }) {
 
   // Evaluation metrics
   const correctCount = questions.filter(q => answers[q.id] === q.correct).length;
-  const scorePercent = Math.round((correctCount / questions.length) * 100);
-  const isPassed = scorePercent >= a2DiagnosticTest.passingScore;
+  const scorePercent = Math.round((correctCount / (questions.length || 1)) * 100);
+  const isPassed = scorePercent >= (activeTest.passingScore || 80);
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-12">

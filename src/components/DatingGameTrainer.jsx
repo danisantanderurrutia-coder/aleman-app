@@ -15,18 +15,103 @@ const resolveCharacterImage = (imgPath) => {
   return `${import.meta.env.BASE_URL}${cleanPath}`;
 };
 
-export default function DatingGameTrainer({ progress, setProgress }) {
+export default function DatingGameTrainer({ progress, setProgress, edition = 'es_de', scenariosData }) {
+  const activeScenarios = scenariosData || datingScenarios;
   const [selectedScenarioIdx, setSelectedScenarioIdx] = useState(0);
   const [stepIdx, setStepIdx] = useState(0);
   const [hearts, setHearts] = useState(3);
-  const [charm, setCharm] = useState(20); // 0 to 100
+  const [charm, setCharm] = useState(25); // 0 to 100
   const [chosenOption, setChosenOption] = useState(null);
   const [isStepEvaluated, setIsStepEvaluated] = useState(false);
   const [showTranslation, setShowTranslation] = useState(false);
   const [dateState, setDateState] = useState('playing'); // 'playing' | 'won' | 'lost'
 
-  const scenario = datingScenarios[selectedScenarioIdx] || datingScenarios[0];
-  const currentStep = scenario.steps[stepIdx];
+  const scenario = activeScenarios[selectedScenarioIdx] || activeScenarios[0];
+  const currentStep = scenario?.steps?.[stepIdx] || scenario?.steps?.[0];
+
+  const uiText = {
+    es_de: {
+      badge: 'Pragmática Interactiva • Café & Tandem A2',
+      title: 'Simulador de Tandem & Vida Social en Alemania',
+      subtitle: 'Rompe el hielo con naturalidad, conversa sobre música, arte o deporte y usa objetos cotidianos en contextos reales.',
+      meterLabel: 'Simpatía:',
+      keyObject: 'Objeto Clave',
+      says: 'dice:',
+      hideTrans: 'Ocultar',
+      showTrans: 'Traducir',
+      situationLabel: 'Contexto:',
+      choosePrompt: (step, total) => `¿Qué respondes en alemán? (Paso ${step} de ${total})`,
+      replyFrom: (name) => `Respuesta de ${name}:`,
+      listenBtn: 'Escuchar',
+      nextStepBtn: 'Continuar conversación',
+      finishBtn: 'Ver resultado del encuentro',
+      wonBadge: (score) => `¡Intercambio Exitoso! • Simpatía: ${score}%`,
+      wonTitle: (name) => `¡Gran conexión conversacional con ${name}! 🎉`,
+      wonDesc: 'Supiste iniciar y mantener una charla amigable con educación, vocabulario apropiado y naturalidad pragmática.',
+      rewardText: 'Recompensa: +40 XP para tu expediente académico',
+      otherCharBtn: 'Conversar con otro personaje',
+      lostBadge: 'Se agotó la fluidez del diálogo (0 ❤️)',
+      lostTitle: 'La conversación perdió sintonía...',
+      lostDesc: 'Frases demasiado bruscas o cortantes frenan el intercambio cultural. ¡Vuelve a intentarlo con conectores amables!',
+      retryBtn: (name) => `Reiniciar conversación con ${name}`,
+    },
+    de_es: {
+      badge: 'Interaktive Pragmatik • Café & Tandem (Spanisch)',
+      title: 'Sprachtandem & Alltagsszenarien in Spanien & Lateinamerika',
+      subtitle: 'Übe natürliche Gespräche im Café, beim Kulturaustausch oder im Viertel – mit authentischen Redewendungen auf Spanisch.',
+      meterLabel: 'Sympathie:',
+      keyObject: 'Schlüsselobjekt',
+      says: 'sagt:',
+      hideTrans: 'Ausblenden',
+      showTrans: 'Übersetzen',
+      situationLabel: 'Kontext:',
+      choosePrompt: (step, total) => `Was antwortest du auf Spanisch? (Schritt ${step} von ${total})`,
+      replyFrom: (name) => `Antwort von ${name}:`,
+      listenBtn: 'Anhören',
+      nextStepBtn: 'Gespräch fortsetzen',
+      finishBtn: 'Ergebnis ansehen',
+      wonBadge: (score) => `Tandem-Erfolg! • Sympathie: ${score}%`,
+      wonTitle: (name) => `Tolles Gespräch mit ${name}! 🎉`,
+      wonDesc: 'Du hast das Gespräch freundlich, idiomatisch und mit dem richtigen kulturellen Feingefühl auf Spanisch geführt.',
+      rewardText: 'Belohnung: +40 XP für dein Studienprofil',
+      otherCharBtn: 'Andere Person auswählen',
+      lostBadge: 'Gesprächsfluss unterbrochen (0 ❤️)',
+      lostTitle: 'Das Gespräch ist ins Stocken geraten...',
+      lostDesc: 'Zu schroffe Antworten oder fehlendes Eingehen auf das Gegenüber bremsen den Austausch. Versuche es noch einmal!',
+      retryBtn: (name) => `Gespräch mit ${name} neu starten`,
+    },
+    en_de: {
+      badge: 'Interactive Pragmatics • Café & Tandem A2',
+      title: 'Sprachtandem & Social Life Simulator in Germany',
+      subtitle: 'Break the ice naturally, chat about music, art, or sports, and use situational objects in authentic German contexts.',
+      meterLabel: 'Rapport:',
+      keyObject: 'Key Object',
+      says: 'says:',
+      hideTrans: 'Hide',
+      showTrans: 'Translate',
+      situationLabel: 'Context:',
+      choosePrompt: (step, total) => `How do you reply in German? (Step ${step} of ${total})`,
+      replyFrom: (name) => `${name}'s reply:`,
+      listenBtn: 'Listen',
+      nextStepBtn: 'Continue conversation',
+      finishBtn: 'See conversation outcome',
+      wonBadge: (score) => `Great Exchange! • Rapport: ${score}%`,
+      wonTitle: (name) => `Awesome conversation with ${name}! 🎉`,
+      wonDesc: 'You broke the ice politely, paid attention to context, and used natural A2 German expressions.',
+      rewardText: 'Reward: +40 XP added to your academic record',
+      otherCharBtn: 'Chat with another character',
+      lostBadge: 'Out of conversation points (0 ❤️)',
+      lostTitle: 'The conversation stalled...',
+      lostDesc: 'Overly blunt or dismissive phrasing breaks social rapport in German. Try again using polite connectors!',
+      retryBtn: (name) => `Restart conversation with ${name}`,
+    }
+  }[edition] || {};
+
+  // Reset when edition or scenario changes
+  useEffect(() => {
+    setSelectedScenarioIdx(0);
+    resetDate();
+  }, [edition]);
 
   // Reset date whenever scenario changes
   useEffect(() => {
@@ -97,13 +182,13 @@ export default function DatingGameTrainer({ progress, setProgress }) {
         <div>
           <div className="flex items-center gap-2 mb-1 text-stone-500 text-xs font-mono tracking-widest uppercase">
             <Bookmark className="w-3.5 h-3.5 text-stone-700" />
-            <span>Duolingo-Style • Flirt & Date A2</span>
+            <span>{uiText.badge}</span>
           </div>
           <h2 className="text-3xl font-serif font-bold text-stone-900">
-            Simulador de Citas en Escenarios Reales
+            {uiText.title}
           </h2>
           <p className="text-xs text-stone-500 mt-1 max-w-xl">
-            Aprende a romper el hielo, usar objetos situacionales y ser encantador en alemán A2 sin perder corazones.
+            {uiText.subtitle}
           </p>
         </div>
 
@@ -123,9 +208,9 @@ export default function DatingGameTrainer({ progress, setProgress }) {
 
           <div className="h-5 w-[1px] bg-stone-200" />
 
-          {/* Charm Meter */}
+          {/* Sympathy Meter */}
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono font-bold text-stone-700">Encanto:</span>
+            <span className="text-xs font-mono font-bold text-stone-700">{uiText.meterLabel}</span>
             <div className="w-20 h-2 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
               <div
                 className="h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full transition-all duration-500"
@@ -139,7 +224,7 @@ export default function DatingGameTrainer({ progress, setProgress }) {
 
       {/* Scenario Selector Tabs */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
-        {datingScenarios.map((sc, idx) => {
+        {activeScenarios.map((sc, idx) => {
           const isSelected = idx === selectedScenarioIdx;
           return (
             <button
@@ -218,7 +303,7 @@ export default function DatingGameTrainer({ progress, setProgress }) {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white text-stone-700 border border-stone-200 uppercase">
-                      Objeto Clave
+                      {uiText.keyObject}
                     </span>
                     <span className="font-serif font-bold text-xs text-stone-900">
                       {scenario.item.name}
@@ -239,7 +324,7 @@ export default function DatingGameTrainer({ progress, setProgress }) {
               <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-stone-100">
                 <span className="text-xs font-mono font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5">
                   <MessageCircle className="w-4 h-4 text-rose-600" />
-                  <span>{scenario.name} dice:</span>
+                  <span>{scenario.name} {uiText.says}</span>
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -248,7 +333,7 @@ export default function DatingGameTrainer({ progress, setProgress }) {
                     title="Ver traducción"
                   >
                     {showTranslation ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    <span>{showTranslation ? 'Ocultar' : 'Traducir'}</span>
+                    <span>{showTranslation ? uiText.hideTrans : uiText.showTrans}</span>
                   </button>
                   <button
                     onClick={() => speechService.speak(currentStep.herLine)}
@@ -271,14 +356,14 @@ export default function DatingGameTrainer({ progress, setProgress }) {
               )}
 
               <p className="text-xs text-stone-400 mt-4 pt-3 border-t border-stone-100 font-sans">
-                💡 <strong>Situación:</strong> {currentStep.situation}
+                💡 <strong>{uiText.situationLabel}</strong> {currentStep.situation}
               </p>
             </div>
 
             {/* Choices */}
             <div className="space-y-3">
               <span className="text-xs font-mono font-bold text-stone-500 uppercase tracking-widest block">
-                ¿Qué le respondes en alemán? (Paso {currentStep.step} de {scenario.steps.length})
+                {uiText.choosePrompt(currentStep.step, scenario.steps.length)}
               </span>
 
               {currentStep.options.map((opt, idx) => {
@@ -346,14 +431,14 @@ export default function DatingGameTrainer({ progress, setProgress }) {
                 {/* Her actual reply to your choice */}
                 <div className="p-3.5 rounded-xl bg-stone-800 border border-stone-700 text-xs">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-mono text-stone-400 text-[11px]">Respuesta de {scenario.name}:</span>
+                    <span className="font-mono text-stone-400 text-[11px]">{uiText.replyFrom(scenario.name)}</span>
                     <button
                       onClick={() => speechService.speak(chosenOption.herReply)}
                       className="p-1 rounded-md bg-stone-700 hover:bg-stone-600 text-stone-200 cursor-pointer flex items-center gap-1 text-[10px]"
                       title="Volver a escuchar"
                     >
                       <Volume2 className="w-3 h-3 text-stone-300" />
-                      <span>Escuchar</span>
+                      <span>{uiText.listenBtn}</span>
                     </button>
                   </div>
                   <p className="font-serif font-medium text-stone-100 text-sm">"{chosenOption.herReply}"</p>
@@ -365,7 +450,7 @@ export default function DatingGameTrainer({ progress, setProgress }) {
                     onClick={handleNextStep}
                     className="px-6 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-stone-900 font-medium text-xs flex items-center gap-2 cursor-pointer shadow-xs"
                   >
-                    <span>{stepIdx < scenario.steps.length - 1 ? 'Continuar conversación' : 'Ver resultado de la cita'}</span>
+                    <span>{stepIdx < scenario.steps.length - 1 ? uiText.nextStepBtn : uiText.finishBtn}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -375,7 +460,7 @@ export default function DatingGameTrainer({ progress, setProgress }) {
         </div>
       )}
 
-      {/* DATE WON SCREEN */}
+      {/* CONVERSATION WON SCREEN */}
       {dateState === 'won' && (
         <div className="p-10 sm:p-14 rounded-3xl bg-white border border-emerald-300 shadow-md text-center max-w-xl mx-auto space-y-6">
           <div className="w-24 h-24 rounded-full mx-auto overflow-hidden border-4 border-emerald-400 shadow-sm">
@@ -392,30 +477,30 @@ export default function DatingGameTrainer({ progress, setProgress }) {
 
           <div>
             <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-              ¡Cita Exitosa! • Encanto: {charm}%
+              {uiText.wonBadge(charm)}
             </span>
             <h3 className="text-3xl font-serif font-bold text-stone-900 mt-3">
-              Has conseguido una segunda cita con {scenario.name} 🎉
+              {uiText.wonTitle(scenario.name)}
             </h3>
             <p className="text-xs text-stone-600 mt-2 max-w-md mx-auto leading-relaxed">
-              Supiste romper el hielo con educación, prestar atención al entorno, usar el vocabulario A2 adecuado y proponer un encuentro natural en alemán.
+              {uiText.wonDesc}
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-mono text-stone-700">
-            Recompensa: +40 XP para tu expediente académico
+            {uiText.rewardText}
           </div>
 
           <button
             onClick={resetDate}
             className="px-6 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-medium text-xs cursor-pointer shadow-xs"
           >
-            Jugar con otro personaje
+            {uiText.otherCharBtn}
           </button>
         </div>
       )}
 
-      {/* DATE LOST SCREEN */}
+      {/* CONVERSATION LOST SCREEN */}
       {dateState === 'lost' && (
         <div className="p-10 sm:p-14 rounded-3xl bg-white border border-rose-300 shadow-md text-center max-w-xl mx-auto space-y-6">
           <div className="w-20 h-20 rounded-full mx-auto bg-rose-50 border-2 border-rose-200 flex items-center justify-center text-rose-500">
@@ -424,13 +509,13 @@ export default function DatingGameTrainer({ progress, setProgress }) {
 
           <div>
             <span className="text-xs font-mono font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200">
-              Te quedaste sin corazones (0 ❤️)
+              {uiText.lostBadge}
             </span>
             <h3 className="text-3xl font-serif font-bold text-stone-900 mt-3">
-              La cita se enfrió...
+              {uiText.lostTitle}
             </h3>
             <p className="text-xs text-stone-600 mt-2 max-w-md mx-auto leading-relaxed">
-              En Alemania, frases demasiado bruscas, hablar a gritos o no prestar atención a lo que la otra persona disfruta rompe el encanto. ¡Vuelve a intentarlo usando más cortesía y conectores amables!
+              {uiText.lostDesc}
             </p>
           </div>
 
@@ -438,7 +523,7 @@ export default function DatingGameTrainer({ progress, setProgress }) {
             onClick={resetDate}
             className="px-6 py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-medium text-xs cursor-pointer shadow-xs"
           >
-            Reiniciar cita con {scenario.name}
+            {uiText.retryBtn(scenario.name)}
           </button>
         </div>
       )}

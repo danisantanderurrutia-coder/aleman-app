@@ -20,16 +20,24 @@ import ProgressCalendarModal from './components/ProgressCalendarModal';
 import ClaraMentorModal from './components/ClaraMentorModal';
 import IndieKaraokeTrainer from './components/IndieKaraokeTrainer';
 import YodaSyntaxTrainer from './components/YodaSyntaxTrainer';
-import { getProgress, saveProgress, addXP, getLocalDateString, getTodayDate, getNextUncompletedCurriculumDay } from './utils/storage';
+import { 
+  getProgress, saveProgress, addXP, getLocalDateString, getTodayDate, 
+  getNextUncompletedCurriculumDay, getActiveEdition, setActiveEdition 
+} from './utils/storage';
+import { getEditionData } from './data/editions';
+import { speechService } from './utils/speech';
 import confetti from 'canvas-confetti';
 
 export default function App() {
+  const [edition, setEdition] = useState(getActiveEdition());
   const [activeTab, setActiveTab] = useState('checkin');
-  const [progress, setProgress] = useState(getProgress());
+  const [progress, setProgress] = useState(() => getProgress(getActiveEdition()));
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [calendarInitialDate, setCalendarInitialDate] = useState(null);
   const [isClaraMentorOpen, setIsClaraMentorOpen] = useState(false);
+
+  const editionData = getEditionData(edition);
 
   const handleOpenCalendar = (dateStr = null) => {
     const validDate = (typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) ? dateStr : null;
@@ -38,8 +46,20 @@ export default function App() {
   };
 
   useEffect(() => {
-    setProgress(getProgress());
+    const currentEd = getActiveEdition();
+    setEdition(currentEd);
+    const data = getEditionData(currentEd);
+    speechService.setDefaultTargetLang(data.targetLanguage || 'de');
+    setProgress(getProgress(currentEd));
   }, []);
+
+  const handleEditionChange = (newEdition) => {
+    setActiveEdition(newEdition);
+    setEdition(newEdition);
+    const data = getEditionData(newEdition);
+    speechService.setDefaultTargetLang(data.targetLanguage || 'de');
+    setProgress(getProgress(newEdition));
+  };
 
   // Añadir día consecutivo, celebrar con confeti y abrir calendario
   const handleAddConsecutiveDay = () => {
@@ -100,6 +120,8 @@ export default function App() {
       {/* Top Bar with sparkle button linked to App Guide and Calendar button */}
       <Header 
         progress={progress} 
+        edition={edition}
+        onChangeEdition={handleEditionChange}
         onOpenGuide={() => setIsGuideOpen(true)} 
         onOpenCalendar={() => handleOpenCalendar()} 
         onGoToDaily={() => setActiveTab('checkin')}
@@ -107,7 +129,7 @@ export default function App() {
       />
 
       {/* Main Navigation */}
-      <Navigation activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Navigation activeTab={activeTab} setActiveTab={setActiveTab} edition={edition} />
 
       {/* Dynamic View Workspace */}
       <main className="flex-1 pb-20">
@@ -119,15 +141,29 @@ export default function App() {
             onOpenCalendar={handleOpenCalendar}
             onAddConsecutiveDay={handleAddConsecutiveDay}
             onOpenClaraMentor={() => setIsClaraMentorOpen(true)}
+            edition={edition}
+            pillarsData={editionData.pillars}
+            sprintsData={editionData.dailySprints}
+            roadmapData={editionData.roadmap}
+            milestonesData={editionData.cefrMilestones}
           />
         )}
         {activeTab === 'roadmap' && (
-          <ProgressionRoadmap progress={progress} setProgress={setProgress} setActiveTab={setActiveTab} />
+          <ProgressionRoadmap 
+            progress={progress} 
+            setProgress={setProgress} 
+            setActiveTab={setActiveTab}
+            edition={edition}
+            roadmapData={editionData.roadmap}
+            milestonesData={editionData.cefrMilestones}
+          />
         )}
         {activeTab === 'karaoke' && (
           <IndieKaraokeTrainer 
             progress={progress} 
             setProgress={setProgress}
+            edition={edition}
+            songsData={editionData.indieSongs}
           />
         )}
         {activeTab === 'dating' && (
@@ -137,6 +173,8 @@ export default function App() {
             setActiveTab={setActiveTab}
             onOpenCalendar={() => setIsCalendarOpen(true)}
             onAddConsecutiveDay={handleAddConsecutiveDay}
+            edition={edition}
+            scenariosData={editionData.datingScenarios}
           />
         )}
         {activeTab === 'sprint' && (
@@ -146,6 +184,8 @@ export default function App() {
             setActiveTab={setActiveTab}
             onOpenCalendar={() => setIsCalendarOpen(true)}
             onAddConsecutiveDay={handleAddConsecutiveDay}
+            edition={edition}
+            sprintsData={editionData.dailySprints}
           />
         )}
         {activeTab === 'grammar' && (
@@ -155,10 +195,18 @@ export default function App() {
             setActiveTab={setActiveTab}
             onOpenCalendar={() => setIsCalendarOpen(true)}
             onAddConsecutiveDay={handleAddConsecutiveDay}
+            edition={edition}
+            topicsData={editionData.grammarTopics}
           />
         )}
         {activeTab === 'flashcards' && (
-          <FlashcardsTrainer progress={progress} setProgress={setProgress} />
+          <FlashcardsTrainer 
+            progress={progress} 
+            setProgress={setProgress}
+            edition={edition}
+            vocabData={editionData.vocabularyList}
+            categoriesData={editionData.vocabularyCategories}
+          />
         )}
         {activeTab === 'articles' && (
           <ArticleGame 
@@ -167,6 +215,8 @@ export default function App() {
             setActiveTab={setActiveTab}
             onOpenCalendar={() => setIsCalendarOpen(true)}
             onAddConsecutiveDay={handleAddConsecutiveDay}
+            edition={edition}
+            vocabData={editionData.articleOrSerEstarList}
           />
         )}
         {activeTab === 'sentences' && (
@@ -176,31 +226,58 @@ export default function App() {
             setActiveTab={setActiveTab}
             onOpenCalendar={() => setIsCalendarOpen(true)}
             onAddConsecutiveDay={handleAddConsecutiveDay}
+            edition={edition}
+            puzzlesData={editionData.sentencePuzzles}
+            quotesData={editionData.yodaQuotes}
+            storyData={editionData.yodaStory}
           />
         )}
         {activeTab === 'yoda' && (
-          <YodaSyntaxTrainer setActiveTab={setActiveTab} />
+          <YodaSyntaxTrainer 
+            setActiveTab={setActiveTab}
+            edition={edition}
+            quotesData={editionData.yodaQuotes}
+            storyData={editionData.yodaStory}
+          />
         )}
         {activeTab === 'dialogues' && (
-          <DialoguesTrainer progress={progress} setProgress={setProgress} />
+          <DialoguesTrainer 
+            progress={progress} 
+            setProgress={setProgress}
+            edition={edition}
+            dialoguesData={editionData.dialogues}
+          />
         )}
         {activeTab === 'cognates' && (
-          <CognatesTrainer />
+          <CognatesTrainer 
+            edition={edition}
+            cognatesData={editionData.cognates}
+          />
         )}
         {activeTab === 'pixel' && (
           <PixelGame progress={progress} setProgress={setProgress} />
         )}
         {activeTab === 'test' && (
-          <SelfTest progress={progress} setProgress={setProgress} />
+          <SelfTest 
+            progress={progress} 
+            setProgress={setProgress}
+            edition={edition}
+            testData={editionData.diagnosticTest}
+          />
         )}
         {activeTab === 'pedagogy' && (
-          <PedagogyLibrary setActiveTab={setActiveTab} />
+          <PedagogyLibrary 
+            setActiveTab={setActiveTab}
+            edition={edition}
+            articlesData={editionData.pedagogy}
+          />
         )}
         {activeTab === 'dashboard' && (
           <ProgressDashboard 
             progress={progress} 
             setActiveTab={setActiveTab} 
             onOpenClaraMentor={() => setIsClaraMentorOpen(true)}
+            edition={edition}
           />
         )}
       </main>
@@ -237,14 +314,20 @@ export default function App() {
       <footer className="border-t border-stone-200 bg-white py-8 px-6 text-xs text-stone-500">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-serif font-bold text-stone-800">DeutschMeister</span>
+            <span className="font-serif font-bold text-stone-800">
+              {edition === 'de_es' ? 'SpanischMeister' : 'DeutschMeister'}
+            </span>
             <span className="text-stone-300">•</span>
-            <span>Gemeinsamer europäischer Referenzrahmen für Sprachen (GeR / MCER A2-B2)</span>
+            <span>
+              {edition === 'de_es'
+                ? 'Gemeinsamer europäischer Referenzrahmen für Sprachen (GeR / MCER A2–B2)'
+                : 'Gemeinsamer europäischer Referenzrahmen für Sprachen (GeR / MCER A2-B2)'}
+            </span>
           </div>
           <div className="flex items-center gap-4 text-stone-400 font-mono text-[11px]">
             <span>13 Módulos Didácticos Integrados</span>
             <span>•</span>
-            <span>Fonética Web Speech de-DE</span>
+            <span>Fonética Web Speech {edition === 'de_es' ? 'es-ES' : 'de-DE'}</span>
           </div>
         </div>
       </footer>

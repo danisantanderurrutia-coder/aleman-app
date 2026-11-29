@@ -8,12 +8,20 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
-export default function DialoguesTrainer({ progress, setProgress }) {
-  const [selectedId, setSelectedId] = useState(dialoguesData[0].id);
+export default function DialoguesTrainer({ progress, setProgress, dialoguesData: dialoguesDataProp, edition = 'es_de' }) {
+  const dialogues = (dialoguesDataProp && dialoguesDataProp.length > 0) ? dialoguesDataProp : dialoguesData;
+  const [selectedId, setSelectedId] = useState(dialogues[0]?.id || 'cafe');
   const [showTranslations, setShowTranslations] = useState(true);
   const [activeAudioIdx, setActiveAudioIdx] = useState(null);
 
-  const dialogue = dialoguesData.find(d => d.id === selectedId) || dialoguesData[0];
+  React.useEffect(() => {
+    if (!dialogues.some(d => d.id === selectedId)) {
+      setSelectedId(dialogues[0]?.id || 'cafe');
+      setActiveAudioIdx(null);
+    }
+  }, [dialogues, selectedId]);
+
+  const dialogue = dialogues.find(d => d.id === selectedId) || dialogues[0] || {};
   const completedList = progress.completedDialogues || [];
   const isCompleted = completedList.includes(dialogue.id);
 
@@ -66,7 +74,7 @@ export default function DialoguesTrainer({ progress, setProgress }) {
 
         {/* Dialogue selector cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-          {dialoguesData.map((d) => {
+          {dialogues.map((d) => {
             const isSelected = d.id === dialogue.id;
             const isDone = completedList.includes(d.id);
             return (

@@ -2,10 +2,17 @@ import React, { useState } from 'react';
 import { pedagogyArticles } from '../data/pedagogy';
 import { BookOpen, Brain, Clock, Bookmark, ArrowRight, Lightbulb, CheckCircle2 } from 'lucide-react';
 
-export default function PedagogyLibrary({ setActiveTab }) {
-  const [selectedArticleId, setSelectedArticleId] = useState(pedagogyArticles[0].id);
+export default function PedagogyLibrary({ setActiveTab, articlesData, edition = 'es_de' }) {
+  const articles = (articlesData && articlesData.length > 0) ? articlesData : pedagogyArticles;
+  const [selectedArticleId, setSelectedArticleId] = useState(articles[0]?.id || 'neurociencia_a2');
 
-  const article = pedagogyArticles.find(a => a.id === selectedArticleId) || pedagogyArticles[0];
+  React.useEffect(() => {
+    if (!articles.some(a => a.id === selectedArticleId)) {
+      setSelectedArticleId(articles[0]?.id || 'neurociencia_a2');
+    }
+  }, [articles, selectedArticleId]);
+
+  const article = articles.find(a => a.id === selectedArticleId) || articles[0] || {};
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-12">
@@ -24,7 +31,7 @@ export default function PedagogyLibrary({ setActiveTab }) {
 
         {/* Article Pills */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
-          {pedagogyArticles.map((art) => {
+          {articles.map((art) => {
             const isSelected = art.id === article.id;
             return (
               <button

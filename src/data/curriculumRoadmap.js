@@ -12,7 +12,7 @@ export const curriculumRoadmap = [
     steps: [
       { id: 'step_vocab', title: 'Aprende las 7 palabras de Ropa & Aspecto', tab: 'sprint', xp: 15 },
       { id: 'step_grammar', title: 'Estudia la regla de Wohin? (Akkusativ)', tab: 'grammar', xp: 20 },
-      { id: 'step_date', title: 'Supera la cita con Lena en el Café de Berlín', tab: 'dating', xp: 25 },
+      { id: 'step_date', title: 'Conversa con Lena en el Café de Kollwitzplatz', tab: 'dating', xp: 25 },
     ],
     cefrSkill: 'A2.1: Interacción en cafeterías y peticiones directas'
   },
@@ -25,7 +25,7 @@ export const curriculumRoadmap = [
     steps: [
       { id: 'step_vocab', title: 'Domina las 7 palabras de Supermercado & Alimentos', tab: 'sprint', xp: 15 },
       { id: 'step_articles', title: 'Consigue racha de 5 en el juego Der • Die • Das', tab: 'articles', xp: 20 },
-      { id: 'step_date', title: 'Usa el abridor de DateMaster con Mia en el Bio-Markt', tab: 'dating', xp: 25 },
+      { id: 'step_date', title: 'Practica conversación social en Café & Tandem', tab: 'dating', xp: 25 },
     ],
     cefrSkill: 'A2.1: Localización espacial fija y compras cotidianas'
   },
@@ -38,7 +38,7 @@ export const curriculumRoadmap = [
     steps: [
       { id: 'step_grammar', title: 'Módulo: Nebensätze con "weil", "dass", "wenn"', tab: 'grammar', xp: 20 },
       { id: 'step_cognates', title: 'Detecta los 4 primeros Falsos Amigos Fantasma 👻', tab: 'cognates', xp: 20 },
-      { id: 'step_date', title: 'Negocia el intercambio de idiomas con Clara', tab: 'dating', xp: 25 },
+      { id: 'step_date', title: 'Acuerda el intercambio de idiomas con Clara', tab: 'dating', xp: 25 },
     ],
     cefrSkill: 'A2.1: Justificación causal básica y subordinación'
   },
@@ -58,12 +58,12 @@ export const curriculumRoadmap = [
   {
     day: 5,
     phase: 'A2.1 Cimientos',
-    title: 'Día 5: La Noche Alternativa & Declinación en Dativo',
-    badge: 'Morfología & Emociones',
-    objective: 'Aplicar la regla del adjetivo en dativo (-en) y conectar con conversaciones profundas sin miedo.',
+    title: 'Día 5: Escena Musical & Declinación en Dativo',
+    badge: 'Morfología & Cultura',
+    objective: 'Aplicar la regla del adjetivo en dativo (-en) y conversar sobre gustos musicales y vinilos.',
     steps: [
       { id: 'step_vocab', title: 'Domina las 7 palabras de Vivienda & Casa', tab: 'sprint', xp: 15 },
-      { id: 'step_date', title: 'Conecta con Zoe (Chica Emo/Darks) en el Vinyl-Bar', tab: 'dating', xp: 25 },
+      { id: 'step_date', title: 'Charla sobre música post-punk con Zoe en el Vinyl-Bar', tab: 'dating', xp: 25 },
       { id: 'step_grammar', title: 'Estudia: Adjektivdeklination im Dativ (-en)', tab: 'grammar', xp: 20 },
     ],
     cefrSkill: 'A2.1: Expresión de gustos musicales y descripción con adjetivos'
@@ -77,7 +77,7 @@ export const curriculumRoadmap = [
     steps: [
       { id: 'step_grammar', title: 'Módulo: Reflexive Verben (mich, dich, uns...)', tab: 'grammar', xp: 20 },
       { id: 'step_pixel', title: 'Resuelve 3 enigmas en el módulo Píxel 8×8', tab: 'pixel', xp: 20 },
-      { id: 'step_date', title: 'Juega el partido de vóley playa con Maya', tab: 'dating', xp: 25 },
+      { id: 'step_date', title: 'Únete al partido amistoso de vóley playa con Maya', tab: 'dating', xp: 25 },
     ],
     cefrSkill: 'A2.1: Salud corporal, hábitos y actividades deportivas'
   },
@@ -98,24 +98,24 @@ export const curriculumRoadmap = [
   {
     day: 8,
     phase: 'A2.2 Consolidación',
-    title: 'Día 8: El Mundo del Trabajo & Modales en Pasado',
-    badge: 'Profesional & Präteritum',
-    objective: 'Hablar de tus obligaciones laborales pasadas con fluidez natural usando musste, konnte y wollte.',
+    title: 'Día 8: El Mundo Académico & Modales en Pasado',
+    badge: 'Universidad & Präteritum',
+    objective: 'Hablar de obligaciones académicas y laborales pasadas con fluidez usando musste, konnte y wollte.',
     steps: [
       { id: 'step_grammar', title: 'Módulo: Präteritum de verbos modales', tab: 'grammar', xp: 20 },
-      { id: 'step_date', title: 'Aplica la técnica de los 20 segundos con Elena en el Coworking', tab: 'dating', xp: 25 },
+      { id: 'step_date', title: 'Charla con Sophie en la Biblioteca Universitaria de Múnich', tab: 'dating', xp: 25 },
       { id: 'step_sentences', title: 'Construye frases con infinitivo al final', tab: 'sentences', xp: 20 },
     ],
-    cefrSkill: 'A2.2: Descripción de responsabilidades laborales y proyectos'
+    cefrSkill: 'A2.2: Descripción de responsabilidades académicas y proyectos'
   },
   {
     day: 9,
     phase: 'A2.2 Consolidación',
-    title: 'Día 9: Cultura Punk & Libertad de Expresión',
-    badge: 'Subcultura & Desparpajo',
-    objective: 'Soltar la lengua con humor descarado (Playful Cocky-Funny) y defender tus puntos de vista.',
+    title: 'Día 9: Escena Rock & Cultura DIY en Berlín',
+    badge: 'Cultura Urbana & Música',
+    objective: 'Conversar con naturalidad en ambientes culturales alternativos y conciertos locales.',
     steps: [
-      { id: 'step_date', title: 'Acepta el desafío en el RAW-Gelände con Kira (Punk)', tab: 'dating', xp: 25 },
+      { id: 'step_date', title: 'Ayuda a Kira con el ensayo en el RAW-Gelände', tab: 'dating', xp: 25 },
       { id: 'step_cognates', title: 'Módulo de Puentes Germánicos Reales (t ↔ d, p ↔ f)', tab: 'cognates', xp: 20 },
     ],
     cefrSkill: 'A2.2: Respuestas espontáneas y lenguaje informal urbano'
@@ -125,24 +125,24 @@ export const curriculumRoadmap = [
     phase: 'A2.2 Consolidación',
     title: 'Día 10: La Salud & Trámites Médicos en Alemania',
     badge: 'Salud & Burocracia',
-    objective: 'Pedir cita, describir síntomas al doctor y solicitar la baja médica (Krankschreibung).',
+    objective: 'Pedir turno, describir síntomas al doctor y solicitar la baja médica (Krankschreibung).',
     steps: [
       { id: 'step_dialogue', title: 'Transcripción completa: Beim Arzt', tab: 'dialogues', xp: 25 },
       { id: 'step_vocab', title: 'Repasa el léxico de Salud & Médico en Flashcards', tab: 'flashcards', xp: 20 },
     ],
-    cefrSkill: 'A2.2: Autonomía ante citas médicas y farmacia'
+    cefrSkill: 'A2.2: Autonomía ante consultas médicas y farmacia'
   },
   {
     day: 11,
     phase: 'A2.2 Consolidación',
-    title: 'Día 11: Noche en Berlín & La Cultura Kinky / Clubbing',
-    badge: 'Vida Nocturna & Intimidad',
-    objective: 'Expresar límites, consentimiento y deseos respetuosos con naturalidad y vocabulario maduro.',
+    title: 'Día 11: Arte Contemporáneo & Vernissage en Berlín',
+    badge: 'Arte & Exposiciones',
+    objective: 'Expresar opiniones sobre arte escénico, fotografía y exposiciones culturales con vocabulario A2.',
     steps: [
-      { id: 'step_date', title: 'Conversación en el lounge del KitKat con Roxanne', tab: 'dating', xp: 25 },
+      { id: 'step_date', title: 'Conversa sobre la exposición teatral con Roxanne', tab: 'dating', xp: 25 },
       { id: 'step_sentences', title: 'Practica frases con conectores de cortesía', tab: 'sentences', xp: 20 },
     ],
-    cefrSkill: 'A2.2: Conversación sobre intimidad, respeto y vida nocturna'
+    cefrSkill: 'A2.2: Conversación sobre arte, teatro y vida cultural'
   },
   {
     day: 12,
@@ -164,7 +164,7 @@ export const curriculumRoadmap = [
     objective: 'Ordenar en restaurantes, pedir cuentas por separado (Zusammen oder getrennt?) y redondear propinas.',
     steps: [
       { id: 'step_dialogue', title: 'Transcripción: Im Restaurant (Zahlen bitte!)', tab: 'dialogues', xp: 25 },
-      { id: 'step_date', title: 'Brinda con Hannah al atardecer en Hamburgo', tab: 'dating', xp: 25 },
+      { id: 'step_date', title: 'Charla sobre fotografía y viajes con Hannah en Hamburgo', tab: 'dating', xp: 25 },
     ],
     cefrSkill: 'A2.2: Comportamiento social en hostelería y gastronomía'
   },
@@ -195,7 +195,7 @@ export const cefrMilestones = [
   {
     level: 'A2',
     name: 'Rutina Cotidiana & Casos (Tu Nivel Actual)',
-    desc: 'Casos Akkusativ/Dativ, oraciones subordinadas con weil, pasado Perfekt, compras, citas y citas médicas.',
+    desc: 'Casos Akkusativ/Dativ, oraciones subordinadas con weil, pasado Perfekt, compras, tándem y consultas médicas.',
     status: 'En Progreso Activo',
     progress: 68,
     color: 'amber'

@@ -1,15 +1,15 @@
-// Datos para el simulador conversacional tipo Duolingo: "Flirt & Date A2"
-// Integrado con el universo y arquetipos de DateMaster (Indie, Emo/Darks, Punk, Deportiva, Kinky, etc.)
+// Datos para el simulador conversacional interactivo: "Café & Tandem A2"
+// Encuentros sociales, intercambios lingüísticos y vida cultural en Berlín, Múnich y Hamburgo
 
 export const datingScenarios = [
-  // 1. CLARA - LA CHICA INDIE (Kreuzberg Tandem)
+  // 1. CLARA - INTERCAMBIO EN KREUZBERG (Kreuzberg Tandem)
   {
     id: 'date_tandem',
     name: 'Clara',
     age: 23,
     archetype: 'Indie & Bohemio',
     city: 'Berlin (Kreuzberg)',
-    role: 'Estudiante de Lenguas & Chica Indie',
+    role: 'Estudiante de Lenguas & Música Indie',
     image: 'characters/clara_tandem.jpg',
     location: 'Café Morgenstern (Sprachtandem Meetup)',
     ambience: 'Mesa de madera junto a la ventana. Clara lleva chaqueta vaquera vintage, moño despeinado y tiene su cuaderno de notas abierto.',
@@ -32,16 +32,16 @@ export const datingScenarios = [
     steps: [
       {
         step: 1,
-        situation: 'Llegas al evento de intercambio de idiomas y Clara está sentada con un cartel que dice "Suche Spanisch-Partner" (Busco compañero de español).',
+        situation: 'Llegas al evento de intercambio de idiomas y Clara está sentada con un cartel que dice "Suche Spanisch-Tandem" (Busco compañero de español).',
         herLine: 'Hallo! Suchst du auch jemanden zum Deutsch und Spanisch üben?',
         herTranslation: '¡Hola! ¿Tú también buscas a alguien para practicar alemán y español?',
         options: [
           {
-            german: 'Hallo Clara! Ja, genau. Ich komme aus Südamerika und lerne Deutsch auf Niveau A2. Darf ich mich zu dir setzen?',
-            translation: '¡Hola Clara! Sí, exacto. Vengo de Sudamérica y estoy aprendiendo alemán nivel A2. ¿Puedo sentarme contigo?',
+            german: 'Hallo Clara! Ja, genau. Ich spreche fließend Spanisch und lerne Deutsch auf Niveau A2. Darf ich mich zu dir setzen?',
+            translation: '¡Hola Clara! Sí, exacto. Hablo español fluido y estoy aprendiendo alemán nivel A2. ¿Puedo sentarme contigo?',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Abridor directo y genuino de DateMaster! Clara se ilumina al escuchar tu español nativo.',
+            feedback: '¡Saludo abierto y natural! Clara se alegra de encontrar un compañero de tándem ideal.',
             herReply: 'Wie schön! Dein Deutsch klingt schon super flüssig. Setz dich unbedingt!',
             herReplyEs: '¡Qué bien! Tu alemán ya suena super fluido. ¡Siéntate por favor!'
           },
@@ -50,7 +50,7 @@ export const datingScenarios = [
             translation: 'Mi alemán es malo y no tengo ganas de hablar.',
             charmDelta: -30,
             heartDelta: -1,
-            feedback: 'Actitud derrotista que arruina el intercambio.',
+            feedback: 'Actitud derrotista que frena el intercambio.',
             herReply: 'Oh... aber hier sind wir doch zum Üben da...',
             herReplyEs: 'Oh... pero si aquí estamos justamente para practicar...'
           },
@@ -76,7 +76,7 @@ export const datingScenarios = [
             translation: '¡Con mucho gusto! A cambio, me explicas las preposiciones mixtas alemanas con un té, ¿trato hecho?',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Técnica de negociación coqueta y cómplice! Clara se ríe y acepta entusiasmada.',
+            feedback: '¡Propuesta de intercambio equilibrada y simpática! Clara acepta encantada.',
             herReply: 'Haha, ein perfekter Deal! Das machen wir!',
             herReplyEs: '¡Jaja, un trato perfecto! ¡Hagámoslo!'
           },
@@ -94,15 +94,15 @@ export const datingScenarios = [
       {
         step: 3,
         situation: 'Termina el tiempo oficial del evento de Tandem y recogen las mesas.',
-        herLine: 'Die Zeit verging wie im Flug mit dir! Gehst du jetzt schon nach Hause?',
-        herTranslation: '¡El tiempo voló contigo! ¿Te vas ya a casa?',
+        herLine: 'Die Zeit verging wie im Flug! Gehst du jetzt schon nach Hause?',
+        herTranslation: '¡El tiempo pasó volando! ¿Te vas ya a casa?',
         options: [
           {
-            german: 'Noch nicht! Wollen wir noch ein Stück spazieren gehen und auf Spanisch und Deutsch weiterplaudern?',
-            translation: '¡Todavía no! ¿Nos damos un paseo y seguimos charlando en español y alemán?',
+            german: 'Noch nicht! Wollen wir noch ein Stück am Kanal spazieren gehen und auf Spanisch und Deutsch weiterplaudern?',
+            translation: '¡Todavía no! ¿Damos un paseo junto al canal y seguimos charlando en español y alemán?',
             charmDelta: +40,
             heartDelta: 0,
-            feedback: '¡Transición magistral del contexto formal a una cita real 1 a 1!',
+            feedback: '¡Excelente iniciativa para continuar la práctica conversacional de forma amigable!',
             herReply: 'Sehr gerne! Der Kanal ist gleich um die Ecke. Lass uns gehen!',
             herReplyEs: '¡Con mucho gusto! El canal está aquí al lado. ¡Vamos!'
           },
@@ -111,7 +111,7 @@ export const datingScenarios = [
             translation: 'Sí, tengo que dormir.',
             charmDelta: 0,
             heartDelta: 0,
-            feedback: 'Desconexión total.',
+            feedback: 'Respuesta demasiado seca para cerrar la charla.',
             herReply: 'Ach so... na dann gute Nacht.',
             herReplyEs: 'Vaya... pues buenas noches.'
           }
@@ -120,17 +120,17 @@ export const datingScenarios = [
     ]
   },
 
-  // 2. ZOE - LA CHICA EMO / DARKS (Friedrichshain)
+  // 2. ZOE - CULTURA POST-PUNK & VINILOS (Friedrichshain)
   {
     id: 'date_emo',
     name: 'Zoe',
     age: 22,
-    archetype: 'Emo / Darks & Misterio',
+    archetype: 'Post-Punk & Vinilos',
     city: 'Berlin (Friedrichshain)',
-    role: 'Música & Chica Alternativa',
+    role: 'Música & Coleccionista de Vinilos',
     image: 'characters/zoe_emo.jpg',
     location: 'Vinyl-Bar am Boxhagener Platz',
-    ambience: 'Bar tenue con velas, posters de Joy Division y estantes de discos de vinilo. Zoe lleva delineador oscuro, collar gargantilla y mira la carta con pose distante.',
+    ambience: 'Bar tenue con velas, posters de Joy Division y estantes de discos de vinilo. Zoe revisa un catálogo de ediciones raras junto al tocadiscos.',
     item: {
       name: 'Die Schallplatte',
       article: 'die',
@@ -150,109 +150,109 @@ export const datingScenarios = [
     steps: [
       {
         step: 1,
-        situation: 'Zoe está en la barra escuchando el vinilo que gira en el tocadiscos. Parece fría y misteriosa.',
-        herLine: '(schaut dich kühl an) Bist du auch wegen der Post-Punk-Musik hier oder hast du dich verlaufen?',
-        herTranslation: '(te mira fría) ¿Estás aquí por la música post-punk o es que te has perdido?',
+        situation: 'Zoe está en la barra escuchando el vinilo que gira en el tocadiscos. Parece reservada y muy enfocada en la música.',
+        herLine: '(schaut kurz auf) Bist du auch wegen der Post-Punk-Platten hier oder hast du dich verlaufen?',
+        herTranslation: '(levanta la vista) ¿Estás aquí también por los discos de post-punk o te has perdido?',
         options: [
           {
-            german: 'Weder noch: Die Musik ist genial, aber deine Aura hat meine Neugier geweckt. Ich bin Daniel.',
-            translation: 'Ni lo uno ni lo otro: la música es genial, pero tu aura despertó mi curiosidad. Soy Daniel.',
+            german: 'Weder noch: Die Musik ist genial, und ich wollte wissen, welche Schallplatte gerade läuft.',
+            translation: 'Ni lo uno ni lo otro: la música es genial y quería saber qué vinilo está sonando ahora mismo.',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Tono magnético y directo de DateMaster! Rompe su fachada defensiva sin ponerte nervioso.',
-            herReply: '(ein seltenes Lächeln blitzt auf) Mutige Antwort. Nicht schlecht. Setz dich zu mir.',
-            herReplyEs: '(sonríe sutilmente) Respuesta valiente. Nada mal. Siéntate conmigo.'
+            feedback: '¡Uso impecable de "weder... noch" y una pregunta genuina sobre su interés musical!',
+            herReply: '(ein Lächeln blitzt auf) Gute Frage. Das ist eine alte Aufnahme aus Manchester. Setz dich ruhig.',
+            herReplyEs: '(sonríe levemente) Buena pregunta. Es una grabación antigua de Mánchester. Siéntate tranquila/o.'
           },
           {
-            german: 'Warum guckst du so böse? Lächle doch mal!',
-            translation: '¿Por qué miras tan enfadada? ¡Sonríe un poco!',
+            german: 'Warum guckst du so ernst? Lächle doch mal!',
+            translation: '¿Por qué miras tan seria? ¡Sonríe un poco!',
             charmDelta: -40,
             heartDelta: -1,
-            feedback: '¡Error garrafal! Decirle a una chica darks/emo que sonría arruina la interacción instantáneamente.',
-            herReply: 'Sag mir nicht, was ich tun soll. Dreh dich um und geh.',
-            herReplyEs: 'No me digas lo que tengo que hacer. Date la vuelta y lárgate.'
+            feedback: 'Comentario invasivo que rompe la cortesía en un ambiente tranquilo.',
+            herReply: 'Bitte lass solche Sprüche. Ich höre hier nur Musik.',
+            herReplyEs: 'Por favor, ahorra esos comentarios. Solo estoy escuchando música.'
           },
           {
-            german: 'Hallo, ich mag auch schwarze Kleidung.',
-            translation: 'Hola, a mí también me gusta la ropa negra.',
+            german: 'Hallo, ich mag auch alte Musik.',
+            translation: 'Hola, a mí también me gusta la música antigua.',
             charmDelta: +10,
             heartDelta: 0,
-            feedback: 'Comentario inocente pero algo plano.',
-            herReply: 'Schwarz ist eben die ehrlichste Farbe.',
-            herReplyEs: 'El negro es simplemente el color más honesto.'
+            feedback: 'Comentario sencillo y correcto.',
+            herReply: 'Analog klingt einfach ehrlicher als Streaming.',
+            herReplyEs: 'Lo analógico simplemente suena más honesto que el streaming.'
           }
         ]
       },
       {
         step: 2,
-        situation: 'El camarero pone un tema de The Cure en el vinilo.',
-        herLine: 'Die meisten Leute in dieser Stadt sind so oberflächlich. Was suchst du eigentlich wirklich im Leben?',
-        herTranslation: 'La mayoría de la gente en esta ciudad es tan superficial. ¿Qué buscas tú realmente en la vida?',
+        situation: 'El camarero pone un tema clásico de The Cure en el tocadiscos.',
+        herLine: 'Viele Cafés in der Stadt spielen nur noch Radio-Charts. Was für Musik hörst du am liebsten?',
+        herTranslation: 'Muchos cafés de la ciudad ya solo ponen éxitos de radio. ¿Qué tipo de música te gusta más escuchar?',
         options: [
           {
-            german: 'Tiefe und echte Leidenschaft. Ich liebe intensive Kunst, ehrliche Gespräche und Menschen mit eigener Meinung.',
-            translation: 'Profundidad y pasión real. Amo el arte intenso, las conversaciones honestas y la gente con opinión propia.',
+            german: 'Ich mag handgemachte Musik mit guten Texten, Indie-Rock und Konzerte in kleinen Clubs.',
+            translation: 'Me gusta la música artesanal con buenas letras, el indie-rock y los conciertos en clubes pequeños.',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Conexión emocional profunda! Zoe asiente con la cabeza y te mira a los ojos fijamente.',
-            herReply: 'Interessant... du bist anders als die Typen, die sonst hier rumlaufen.',
-            herReplyEs: 'Interesante... eres diferente a los tíos que suelen rondar por aquí.'
+            feedback: '¡Excelente vocabulario cultural! Zoe asiente con entusiasmo.',
+            herReply: 'Sehr sympathisch! In Friedrichshain gibt es noch ein paar richtig gute Plattenläden.',
+            herReplyEs: '¡Qué bien! En Friedrichshain todavía quedan un par de tiendas de discos muy buenas.'
           },
           {
-            german: 'Ich suche nur Party und viele oberflächliche Kontakte.',
-            translation: 'Solo busco fiesta y muchos contactos superficiales.',
+            german: 'Musik ist mir eigentlich völlig egal.',
+            translation: 'La música en realidad me da completamente igual.',
             charmDelta: -30,
             heartDelta: -1,
-            feedback: 'Confirmaste exactamente lo que ella detesta.',
-            herReply: 'Genau das habe ich befürchtet.',
-            herReplyEs: 'Justo lo que me temía.'
+            feedback: 'Cierra la conversación sobre el tema principal del lugar.',
+            herReply: 'Ach so... in einer Vinyl-Bar ist das natürlich schwierig.',
+            herReplyEs: 'Ah, vaya... en un bar de vinilos eso es difícil, claro.'
           }
         ]
       },
       {
         step: 3,
-        situation: 'La noche avanza y Zoe apaga su cigarrillo mirando la calle iluminada por neones.',
-        herLine: 'Es wird mir hier langsam zu voll. Hast du Lust auf einen nächtlichen Spaziergang durch Friedrichshain?',
-        herTranslation: 'Se está llenando demasiado esto. ¿Te apetece dar un paseo nocturno por Friedrichshain?',
+        situation: 'Zoe guarda su libreta y comenta sobre una feria de discos el fin de semana.',
+        herLine: 'Am Sonntag ist übrigens ein kleiner Plattenflohmarkt am Boxhagener Platz. Kennst du den schon?',
+        herTranslation: 'Por cierto, el domingo hay un pequeño mercadillo de vinilos en Boxhagener Platz. ¿Ya lo conoces?',
         options: [
           {
-            german: 'Sehr gern. Zeig mir deine dunkelsten Lieblingsecken in Berlin.',
-            translation: 'Con mucho gusto. Muéstrame tus rincones oscuros favoritos en Berlín.',
+            german: 'Noch nicht! Ich komme sehr gern vorbei. Vielleicht sehen wir uns dort auf einen Kaffee!',
+            translation: '¡Todavía no! Me pasaré con mucho gusto. ¡Quizá nos veamos allí para tomar un café!',
             charmDelta: +40,
             heartDelta: 0,
-            feedback: '¡Química total! Zoe te agarra del brazo y salen juntos a la noche berlinesa.',
-            herReply: 'Komm mit, Daniel. Ich kenne eine geheime Dachterrasse.',
-            herReplyEs: 'Ven conmigo, Daniel. Conozco una azotea secreta.'
+            feedback: '¡Cierre amistoso y muy natural para la vida de barrio en Berlín!',
+            herReply: 'Klar, mach das! Ich bin meistens gegen Mittag am Stand mit den Indie-Platten.',
+            herReplyEs: '¡Claro, hazlo! Suelo estar hacia el mediodía en el puesto de discos indie.'
           },
           {
-            german: 'Nein, es ist mir zu dunkel draußen.',
-            translation: 'No, está demasiado oscuro afuera para mí.',
+            german: 'Nein, Flohmärkte sind mir zu laut.',
+            translation: 'No, los mercadillos son demasiado ruidosos para mí.',
             charmDelta: -20,
             heartDelta: 0,
-            feedback: 'Mataste la vibra nocturna.',
-            herReply: 'Dann bleib eben hier. Tschüss.',
-            herReplyEs: 'Pues quédate aquí. Adiós.'
+            feedback: 'Respuesta cortante.',
+            herReply: 'Na gut, dann noch einen schönen Abend.',
+            herReplyEs: 'Bueno, pues que pases buena tarde.'
           }
         ]
       }
     ]
   },
 
-  // 3. KIRA - LA CHICA PUNK / ALTERNATIVA (RAW-Gelände)
+  // 3. KIRA - ESCENA ROCK & SALA DE ENSAYO (RAW-Gelände)
   {
     id: 'date_punk',
     name: 'Kira',
     age: 24,
-    archetype: 'Punk & Rebelde',
+    archetype: 'Rock & DIY Kultur',
     city: 'Berlin (RAW-Gelände)',
-    role: 'Tatuadora & Baterista',
+    role: 'Ilustradora & Baterista',
     image: 'characters/kira_punk.jpg',
     location: 'Cassiopeia Sommergarten (RAW-Gelände)',
-    ambience: 'Paredes con graffitis coloridos, música rock de fondo y bancos de madera. Kira tiene pelo rosa neon, chaqueta de cuero con parches y botines.',
+    ambience: 'Paredes con murales urbanos, música rock de fondo y bancos de madera. Kira lleva chaqueta de cuero con parches de bandas y repasa el repertorio de su grupo.',
     item: {
       name: 'Die Lederjacke',
       article: 'die',
-      meaning: 'la chaqueta de cuero con tachuelas',
+      meaning: 'la chaqueta de cuero con parches',
       palette: ['transparent', '#1c1917', '#e11d48', '#f8fafc', '#64748b'],
       grid: [
         [0, 1, 1, 0, 0, 1, 1, 0],
@@ -268,87 +268,87 @@ export const datingScenarios = [
     steps: [
       {
         step: 1,
-        situation: 'Kira está sentada sobre una mesa de madera apoyando los pies en el banco mientras ajusta las baquetas de su batería.',
-        herLine: 'Hey! Guckst du dir meine Tattoos an oder wolltest du mich tatsächlich ansprechen?',
-        herTranslation: '¡Hey! ¿Te estás quedando mirando mis tatuajes o es que realmente querías hablarme?',
+        situation: 'Kira está en el jardín cultural del RAW-Gelände ajustando las baquetas de su batería antes del ensayo.',
+        herLine: 'Hey! Bist du auch für das Open-Air-Konzert heute Abend hier?',
+        herTranslation: '¡Hey! ¿Tú también estás aquí para el concierto al aire libre de esta tarde?',
         options: [
           {
-            german: 'Beides: Deine Tattoos sind Kunstwerke, aber deine freche Energie gefällt mir noch besser. Ich bin Daniel!',
-            translation: 'Ambas cosas: tus tatuajes son obras de arte, pero tu energía descarada me gusta todavía más. ¡Soy Daniel!',
+            german: 'Ja, genau! Spielt deine Band heute Abend? Die Patches auf deiner Lederjacke sehen super aus!',
+            translation: '¡Sí, exacto! ¿Toca tu banda esta noche? ¡Los parches de tu chaqueta de cuero se ven geniales!',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Respuesta de macho alfa juguetón (Playful Cocky-Funny)! A Kira le encanta que no te achiques.',
-            herReply: '(lacht laut) Ha! Endlich mal ein Typ mit Rückgrat! Trink ein Bier mit mir, Daniel.',
-            herReplyEs: '(se ríe) ¡Ja! ¡Por fin un tío con agallas! Tómate una cerveza conmigo, Daniel.'
+            feedback: '¡Comentario entusiasta y observador usando el vocabulario del objeto clave!',
+            herReply: '(lacht) Danke dir! Ja, wir sind heute die Vorband. Ich habe die Patches selbst genäht.',
+            herReplyEs: '(se ríe) ¡Gracias! Sí, hoy somos los teloneros. Cosí los parches yo misma.'
           },
           {
-            german: 'Entschuldigung, ich wollte nicht gucken, tut mir leid!',
-            translation: 'Disculpa, no quería mirar, ¡lo siento!',
+            german: 'Entschuldigung, ich wollte nicht stören, ich gehe schon weg!',
+            translation: 'Disculpa, no quería molestar, ¡ya me voy!',
             charmDelta: -30,
             heartDelta: -1,
-            feedback: 'Disculparse con timidez te pone en posición sumisa.',
-            herReply: 'Entspann dich mal... du musst dich nicht gleich entschuldigen.',
-            herReplyEs: 'Relájate un poco... no hace falta que te disculpes enseguida.'
+            feedback: 'Demasiado inseguro cuando ella solo hacía una pregunta amistosa.',
+            herReply: 'Alles gut, du störst doch gar nicht!',
+            herReplyEs: '¡Todo bien, no molestas en absoluto!'
           }
         ]
       },
       {
         step: 2,
-        situation: 'Kira te pasa una cerveza fría de botella y chocan los vidrios.',
-        herLine: 'Ich spiele heute Abend noch ein Konzert im Club drüben. Hast du überhaupt einen wilden Kern in dir?',
-        herTranslation: 'Toco un concierto esta noche en el club de enfrente. ¿Acaso tienes un lado salvaje dentro de ti?',
+        situation: 'Kira toma un refresco mientras comentan sobre la escena musical de Berlín.',
+        herLine: 'Wir suchen übrigens noch Leute, die beim Verteilen der Konzert-Flyer helfen. Hast du kurz Zeit?',
+        herTranslation: 'Por cierto, buscamos gente que ayude a repartir los flyers del concierto. ¿Tienes un momento?',
         options: [
           {
-            german: 'Mehr als du denkst! Ich liebe Adrenalin, Live-Musik und spontane Abenteuer ohne Sicherheitsnetz.',
-            translation: '¡Más de lo que crees! Amo la adrenalina, la música en vivo y las aventuras espontáneas sin red de seguridad.',
+            german: 'Klar, gib mir gern einen Stapel! So kann ich gleich mein Deutsch mit den Leuten hier üben.',
+            translation: '¡Claro, pásame un montón con gusto! Así puedo practicar mi alemán con la gente de aquí.',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Vibra aventurera compartida! Kira te da un empujoncito cómplice en el hombro.',
-            herReply: 'Das will ich sehen! Dann kommst du später backstage mit mir.',
-            herReplyEs: '¡Eso quiero verlo! Entonces te vienes al backstage conmigo luego.'
+            feedback: '¡Actitud proactiva e ideal para integrarse en actividades culturales locales!',
+            herReply: 'Mega cool von dir! Dafür setzen wir dich nachher auf die Gästeliste.',
+            herReplyEs: '¡Qué genial de tu parte! A cambio te ponemos luego en la lista de invitados.'
           },
           {
-            german: 'Nein, ich gehe immer um 21:00 Uhr ins Bett und mag keine laute Musik.',
-            translation: 'No, siempre me voy a la cama a las 21:00 y no me gusta la música alta.',
+            german: 'Nein, ich mag keine Live-Musik.',
+            translation: 'No, no me gusta la música en vivo.',
             charmDelta: -35,
             heartDelta: -1,
-            feedback: 'Cero compatibilidad punk.',
-            herReply: 'Uff... dann bist du hier definitiv falsch.',
-            herReplyEs: 'Uff... entonces te has equivocado totalmente de lugar.'
+            feedback: 'Respuesta contradictoria estando en un recinto de conciertos.',
+            herReply: 'Uff... okay, dann viel Spaß noch.',
+            herReplyEs: 'Uff... vale, pues que lo pases bien.'
           }
         ]
       },
       {
         step: 3,
-        situation: 'Se escucha la prueba de sonido de la batería en el club.',
-        herLine: 'Gleich geht der Soundcheck los! Kommst du mit rein oder kneifst du?',
-        herTranslation: '¡Ya empieza la prueba de sonido! ¿Entras conmigo o te rajas?',
+        situation: 'Se escucha el inicio de la prueba de sonido desde el escenario.',
+        herLine: 'Gleich geht unser Soundcheck los! Kommst du mit vor die Bühne?',
+        herTranslation: '¡Ya empieza nuestra prueba de sonido! ¿Vienes frente al escenario?',
         options: [
           {
-            german: 'Ich kneife nie! Lass uns den Club rocken!',
-            translation: '¡Yo nunca me rajo! ¡Vamos a romperla en el club!',
+            german: 'Auf jeden Fall! Ich bin schon gespannt auf euren Sound. Viel Erfolg!',
+            translation: '¡Por supuesto! Ya tengo curiosidad por escuchar vuestro sonido. ¡Mucha suerte!',
             charmDelta: +40,
             heartDelta: 0,
-            feedback: '¡Puntuación perfecta! Kira te toma de la mano y te mete al backstage.',
-            herReply: 'So gefällst du mir! Los gehts!',
-            herReplyEs: '¡Así me gustas! ¡Vamos!'
+            feedback: '¡Expresión idiomática perfecta ("Auf jeden Fall" + "gespannt auf")!',
+            herReply: 'Danke! Bis gleich nach dem Konzert!',
+            herReplyEs: '¡Gracias! ¡Nos vemos ahora después del concierto!'
           }
         ]
       }
     ]
   },
 
-  // 4. MAYA - LA CHICA DEPORTIVA / FITNESS (BeachMitte)
+  // 4. MAYA - DEPORTE & VÓLEY EN MAUERPARK (BeachMitte)
   {
     id: 'date_sport',
     name: 'Maya',
     age: 23,
-    archetype: 'Deportiva & Fitness',
+    archetype: 'Deporte & Aire Libre',
     city: 'Berlin (BeachMitte)',
     role: 'Jugadora de Vóley Playa & Estudiante',
     image: 'characters/maya_sport.jpg',
     location: 'BeachMitte Sandplätze (Mauerpark)',
-    ambience: 'Canchas de arena bajo el sol veraniego. Maya está en la red estirándose tras un partido reñido, con el balón bajo el brazo y una toalla.',
+    ambience: 'Canchas de arena bajo el sol veraniego. Maya está en la red tras un partido amistoso, con el balón bajo el brazo.',
     item: {
       name: 'Der Volleyball',
       article: 'der',
@@ -368,91 +368,91 @@ export const datingScenarios = [
     steps: [
       {
         step: 1,
-        situation: 'El balón sale de la cancha y rueda hasta tus pies. Maya corre hacia ti secándose el sudor con una sonrisa atlética.',
+        situation: 'El balón sale de la cancha y rueda hasta tus pies. Maya se acerca sonriendo para recogerlo.',
         herLine: 'Hey! Kannst du mir bitte den Ball zuwerfen? Danke dir!',
         herTranslation: '¡Hey! ¿Me puedes lanzar el balón por favor? ¡Muchas gracias!',
         options: [
           {
-            german: 'Hier, bitte! Schöner Aufschlag eben! Fehlt euch noch ein Mitspieler oder darf ich euch danach auf ein kaltes Wasser einladen?',
-            translation: '¡Aquí tienes! ¡Buen saque hace un momento! ¿Les falta un jugador o puedo invitarte después a un agua bien fría?',
+            german: 'Hier, bitte! Schöner Aufschlag eben! Sucht ihr zufällig noch jemanden für die nächste Runde?',
+            translation: '¡Aquí tienes! ¡Buen saque hace un momento! ¿Por casualidad buscan a alguien más para la siguiente ronda?',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Elogio deportivo genuino + invitación refrescante! Maya atrapa el balón impresionada.',
-            herReply: '(fängt den Ball lächelnd) Danke! Wasser klingt nach diesem Satz wie der Himmel auf Erden!',
-            herReplyEs: '(atrapa el balón sonriendo) ¡Gracias! ¡El agua suena a gloria tras este set!'
+            feedback: '¡Muy buena forma de integrarse a un grupo deportivo en Alemania!',
+            herReply: '(fängt den Ball lächelnd) Danke! Ja, tatsächlich fehlt uns noch eine Person im Team. Spielst du gern?',
+            herReplyEs: '(atrapa el balón sonriendo) ¡Gracias! Sí, de hecho nos falta una persona en el equipo. ¿Te gusta jugar?'
           },
           {
-            german: 'Ich werfe den Ball nicht. Kauf dir einen neuen.',
-            translation: 'No te lanzo el balón. Cómprate uno nuevo.',
+            german: 'Ich werfe den Ball nicht. Hol ihn dir selbst.',
+            translation: 'No te lanzo el balón. Ven a buscarlo tú misma.',
             charmDelta: -40,
             heartDelta: -1,
-            feedback: 'Antipático y absurdo.',
-            herReply: 'Was stimmt denn mit dir nicht?!',
-            herReplyEs: '¡¿Pero qué te pasa?!'
+            feedback: 'Antipático y fuera de lugar.',
+            herReply: 'Ähm... okay, sehr unfreundlich.',
+            herReplyEs: 'Ehm... vale, qué poco amable.'
           }
         ]
       },
       {
         step: 2,
-        situation: 'Termina su partido y se sienta en la arena contigo junto a la red.',
-        herLine: 'Sport ist für mich die beste Therapie gegen Alltagsstress. Trainierst du auch regelmäßig?',
-        herTranslation: 'El deporte es para mí la mejor terapia contra el estrés diario. ¿Tú también entrenas con regularidad?',
+        situation: 'Terminan el set amistoso y descansan un momento junto a la red.',
+        herLine: 'Sport im Freien ist einfach der beste Ausgleich nach der Uni. Machst du auch gern Sport?',
+        herTranslation: 'El deporte al aire libre es simplemente el mejor equilibrio después de la uni. ¿A ti también te gusta hacer deporte?',
         options: [
           {
-            german: 'Absolut! Ich gehe mehrmals pro Woche trainieren. Ein starker Körper hält den Kopf fit für neue Herausforderungen.',
-            translation: '¡Totalmente! Voy a entrenar varias veces por semana. Un cuerpo fuerte mantiene la mente ágil para nuevos retos.',
+            german: 'Absolut! Ich gehe mehrmals pro Woche trainieren. Nach der Arbeit oder dem Studium tut Bewegung richtig gut.',
+            translation: '¡Totalmente! Voy a entrenar varias veces por semana. Después del trabajo o el estudio, moverse sienta genial.',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Mentalidad atlética y disciplina que resuena al 100% con su estilo de vida!',
-            herReply: 'Genau meine Philosophie! Man sieht dir auch an, dass du sportlich bist.',
-            herReplyEs: '¡Exactamente mi filosofía! Se nota que eres deportista.'
+            feedback: '¡Uso excelente de expresiones de frecuencia ("mehrmals pro Woche")!',
+            herReply: 'Genau meine Meinung! Wir treffen uns hier jeden Donnerstag zum Spielen.',
+            herReplyEs: '¡Opino exactamente igual! Nos reunimos aquí todos los jueves para jugar.'
           },
           {
-            german: 'Ich liege nur auf der Couch und esse Chips.',
-            translation: 'Solo me tiro en el sofá a comer patatas fritas.',
+            german: 'Nein, ich hasse Bewegung.',
+            translation: 'No, odio moverme.',
             charmDelta: -25,
             heartDelta: 0,
-            feedback: 'Desconexión de intereses.',
-            herReply: 'Oh je... das wäre gar nichts für mich.',
-            herReplyEs: 'Vaya... eso no va conmigo para nada.'
+            feedback: 'Poca sintonía con la actividad del grupo.',
+            herReply: 'Haha, dann war das heute wohl eine Ausnahme!',
+            herReplyEs: '¡Jaja, entonces lo de hoy habrá sido una excepción!'
           }
         ]
       },
       {
         step: 3,
-        situation: 'Cae el sol sobre la arena de Mauerpark.',
-        herLine: 'Wir trinken drüben an der Strandbar noch eine Schorle. Kommst du mit?',
-        herTranslation: 'Vamos a tomarnos un zumo con gas en el chiringuito de enfrente. ¿Te vienes?',
+        situation: 'El equipo va a tomar algo refrescante tras el partido.',
+        herLine: 'Unser Team trinkt drüben an der Bar noch eine Apfelschorle. Kommst du mit?',
+        herTranslation: 'Nuestro equipo se va a tomar un Apfelschorle en el quiosco de enfrente. ¿Te vienes?',
         options: [
           {
-            german: 'Sehr gern! Die erste Runde geht auf mich, Maya!',
-            translation: '¡Con mucho gusto! ¡La primera ronda corre por mi cuenta, Maya!',
+            german: 'Sehr gern! Nach dem Spiel ist eine kalte Apfelschorle genau das Richtige!',
+            translation: '¡Con mucho gusto! ¡Después del partido una Apfelschorle fría es justo lo que hace falta!',
             charmDelta: +40,
             heartDelta: 0,
-            feedback: '¡Cierre impecable y caballeroso!',
-            herReply: 'Super! Ich wasche mir kurz den Sand ab und bin gleich bei dir!',
-            herReplyEs: '¡Genial! ¡Me quito la arena un segundo y voy contigo!'
+            feedback: '¡Frase idiomática perfecta ("genau das Richtige")!',
+            herReply: 'Super! Komm, die anderen warten schon am Tisch.',
+            herReplyEs: '¡Genial! Vamos, los demás ya esperan en la mesa.'
           }
         ]
       }
     ]
   },
 
-  // 5. ROXANNE - LA CHICA KINKY / ABIERTA SEXUALMENTE (KitKat Club / Bar Nocturno)
+  // 5. ROXANNE - VERNISSAGE & ARTE ESCÉNICO (Galerie & Clubkultur Berlin)
   {
     id: 'date_kinky',
     name: 'Roxanne',
     age: 26,
-    archetype: 'Abierta Sexualmente & Kinky',
-    city: 'Berlin (KitKat Club / Bar)',
-    role: 'Artista Visual & Modelo de Performance',
+    archetype: 'Arte Escénico & Vanguardia',
+    city: 'Berlin (Mitte / Köpenicker Str.)',
+    role: 'Artista Visual & Escenógrafa de Teatro',
     image: 'characters/roxanne_kinky.jpg',
-    location: 'Lounge Bar vor dem Club (Köpenicker Straße)',
-    ambience: 'Luces rojas tenues, música electrónica envolvente y copas de champán. Roxanne lleva un corsé elegante, antifaz negro y una copa en la mano.',
+    location: 'Vernissage & Kultur-Lounge (Köpenicker Straße)',
+    ambience: 'Galería iluminada con luces cálidas, música electrónica ambiental y exposición de máscaras venecianas y teatrales. Roxanne presenta su colección artística.',
     item: {
       name: 'Die Maske',
       article: 'die',
-      meaning: 'el antifaz negro de encaje',
+      meaning: 'la máscara teatral de la exposición',
       palette: ['transparent', '#1c1917', '#be123c', '#ffffff'],
       grid: [
         [0, 1, 1, 0, 0, 1, 1, 0],
@@ -468,87 +468,87 @@ export const datingScenarios = [
     steps: [
       {
         step: 1,
-        situation: 'Roxanne está en la zona lounge del club donde la gente va con looks fetish y elegantes. Te mira fijamente por encima de su antifaz.',
-        herLine: '(schaut dich verführerisch an) Du hast einen sehr intensiven Blick... Was fasziniert dich an dieser Nacht?',
-        herTranslation: '(te mira seductora) Tienes una mirada muy intensa... ¿Qué te fascina de esta noche?',
+        situation: 'Roxanne está junto a las obras de su exposición de teatro y diseño en Berlín. Te ve observando una de las máscaras.',
+        herLine: 'Guten Abend! Du betrachtest die Ausstellung sehr aufmerksam. Was gefällt dir an dieser Installation?',
+        herTranslation: '¡Buenas noches! Observas la exposición con mucha atención. ¿Qué te gusta de esta instalación?',
         options: [
           {
-            german: 'Die Freiheit, keine Masken tragen zu müssen – außer den schönen, die du trägst. Ich bin Daniel.',
-            translation: 'La libertad de no tener que llevar máscaras, salvo las bonitas como la tuya. Soy Daniel.',
+            german: 'Guten Abend! Ich finde den Kontrast zwischen klassischem Theater und moderner Berliner Kunst sehr spannend.',
+            translation: '¡Buenas noches! Encuentro muy interesante el contraste entre el teatro clásico y el arte berlinés moderno.',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Frase seductora de alta sofisticación de DateMaster! Roxanne sonríe fascinada.',
-            herReply: '(lächelt tief) Sehr poetisch... und sehr sexy. Gefällt mir, Daniel.',
-            herReplyEs: '(sonríe cómplice) Muy poético... y muy sexy. Me gusta, Daniel.'
+            feedback: '¡Comentario cultural articulado y perfecto para una inauguración artística (Vernissage)!',
+            herReply: '(lächelt erfreut) Danke! Genau diese Verbindung wollte ich mit den Masken zeigen.',
+            herReplyEs: '(sonríe complacida) ¡Gracias! Justamente esa conexión quería mostrar con las máscaras.'
           },
           {
-            german: 'Hier laufen ja alle nackt rum, das ist ja peinlich!',
-            translation: '¡Si aquí todos andan casi desnudos, qué vergüenza!',
+            german: 'Moderne Kunst ergibt für mich überhaupt keinen Sinn.',
+            translation: 'El arte moderno no tiene ningún sentido para mí.',
             charmDelta: -45,
             heartDelta: -1,
-            feedback: 'Juzgar la libertad corporal en la noche berlinesa es el mayor error posible.',
-            herReply: 'Wenn du verklemmt bist, bist du im falschen Club.',
-            herReplyEs: 'Si eres reprimido, estás en el club equivocado.'
+            feedback: 'Descalificar el trabajo de la artista en su propia exposición corta el diálogo.',
+            herReply: 'Schade, dass du dich gar nicht darauf einlässt.',
+            herReplyEs: 'Qué lástima que ni siquiera intentes abrirte a ello.'
           }
         ]
       },
       {
         step: 2,
-        situation: 'Roxanne apoya su copa y se acerca a una distancia de intimidad eléctrica.',
-        herLine: 'In Berlin reden viele über Tabulosigkeit, aber die meisten haben Angst vor wahrer Intimität. Wie steht es mit dir?',
-        herTranslation: 'En Berlín muchos hablan de no tener tabúes, pero casi todos temen la verdadera intimidad. ¿Qué pasa contigo?',
+        situation: 'Roxanne comenta sobre la escena creativa e intercultural de Berlín.',
+        herLine: 'In Berlin arbeiten Künstler aus der ganzen Welt zusammen. Machst du selbst auch etwas Kreatives?',
+        herTranslation: 'En Berlín trabajan juntos artistas de todo el mundo. ¿Tú también haces algo creativo?',
         options: [
           {
-            german: 'Ich habe keine Angst vor Nähe oder Leidenschaft. Wenn Respekt und Anziehung stimmen, gibt es keine Grenzen.',
-            translation: 'No tengo miedo a la cercanía ni a la pasión. Cuando el respeto y la atracción encajan, no hay límites.',
+            german: 'Ich interessiere mich sehr für Fotografie, Design und Sprachen. Berlin ist dafür eine riesige Inspiration.',
+            translation: 'Me interesa mucho la fotografía, el diseño y los idiomas. Berlín es una gran inspiración para eso.',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Valores del pilar kinky de DateMaster (Consentimiento + Pasión libre)! Roxanne te acaricia suavemente el brazo.',
-            herReply: 'Ein Mann, der weiß, was er will und respektvoll ist... Eine seltene Mischung.',
-            herReplyEs: 'Un hombre que sabe lo que quiere y es respetuoso... Una combinación escasa.'
+            feedback: '¡Uso impecable de "sich interessieren für + Akkusativ"!',
+            herReply: 'Das stimmt! Sprachen und Kunst öffnen immer neue Perspektiven.',
+            herReplyEs: '¡Es verdad! Los idiomas y el arte abren siempre nuevas perspectivas.'
           },
           {
-            german: 'Ich mache nur was meine Mama mir erlaubt.',
-            translation: 'Yo solo hago lo que mi mamá me permite.',
+            german: 'Nein, Kultur interessiert mich eigentlich nicht.',
+            translation: 'No, la cultura en realidad no me interesa.',
             charmDelta: -30,
             heartDelta: -1,
-            feedback: 'Mata el deseo sexual al 100%.',
-            herReply: 'Ähm... okay...',
-            herReplyEs: 'Ehm... vale...'
+            feedback: 'Respuesta apática.',
+            herReply: 'Ach so... na dann.',
+            herReplyEs: 'Ah, vaya... bueno.'
           }
         ]
       },
       {
         step: 3,
-        situation: 'Empieza la sesión de música en la pista principal y el ambiente se vuelve electrizante.',
-        herLine: 'Komm mit mir zur Tanzfläche. Lass uns sehen, wie gut wir uns ohne Worte verstehen.',
-        herTranslation: 'Ven conmigo a la pista de baile. Veamos qué tan bien nos entendemos sin palabras.',
+        situation: 'Empieza la charla abierta con los demás artistas invitados de la galería.',
+        herLine: 'Gleich beginnt die Diskussionsrunde mit den anderen Künstlern im Hauptsaal. Kommst du mit rüber?',
+        herTranslation: 'Ya empieza el coloquio con los demás artistas en la sala principal. ¿Vienes hacia allá?',
         options: [
           {
-            german: 'Mit dem größten Vergnügen, Roxanne. Führe mich.',
-            translation: 'Con el mayor de los placeres, Roxanne. Guíame.',
+            german: 'Sehr gern! Ich bin gespannt auf die Fragen und die Diskussion.',
+            translation: '¡Con mucho gusto! Tengo curiosidad por escuchar las preguntas y el debate.',
             charmDelta: +40,
             heartDelta: 0,
-            feedback: '¡Cita ganada con máxima química y tensión coqueta!',
-            herReply: 'Du wirst diese Nacht nie vergessen, Daniel.',
-            herReplyEs: 'Nunca olvidarás esta noche, Daniel.'
+            feedback: '¡Excelente dominio del registro cultural en alemán!',
+            herReply: 'Wunderbar, ich stelle dir gleich noch die Kuratorin vor!',
+            herReplyEs: '¡Maravilloso, ahora mismo te presento también a la curadora!'
           }
         ]
       }
     ]
   },
 
-  // 6. LENA - LA CHICA CHIC & CAFÉ (Kollwitzplatz)
+  // 6. LENA - CAFÉ & DISEÑO EN KOLLWITZPLATZ (Berlin Mitte)
   {
     id: 'date_berlin',
     name: 'Lena',
     age: 24,
-    archetype: 'Chic & Urbana',
+    archetype: 'Diseño & Café',
     city: 'Berlin (Mitte)',
-    role: 'Diseñadora gráfica & Amante del café',
+    role: 'Diseñadora Gráfica & Barista Amateur',
     image: 'characters/berlin_date_chic.jpg',
     location: 'Café & Kultur am Kollwitzplatz',
-    ambience: 'Café bohemio iluminado por el sol matutino. Lena está sentada sola junto a la ventana saboreando un capuchino.',
+    ambience: 'Café bohemio iluminado por el sol matutino. Lena trabaja con su cuaderno de bocetos junto a la ventana tomando un capuchino.',
     item: {
       name: 'Der Cappuccino',
       article: 'der',
@@ -568,18 +568,18 @@ export const datingScenarios = [
     steps: [
       {
         step: 1,
-        situation: 'Llegas al café y ves que casi todas las mesas están llenas, excepto una silla libre frente a Lena.',
-        herLine: 'Hallo! Suchst du auch einen Platz? Es ist heute ganz schön voll hier.',
-        herTranslation: '¡Hola! ¿Tú también buscas asiento? Hoy está bastante lleno por aquí.',
+        situation: 'Llegas al café y ves que casi todas las mesas están llenas, excepto una silla libre en la mesa compartida de Lena.',
+        herLine: 'Hallo! Suchst du auch einen freien Platz? Heute ist das Café ganz schön voll.',
+        herTranslation: '¡Hola! ¿Tú también buscas un sitio libre? Hoy el café está bastante lleno.',
         options: [
           {
-            german: 'Entschuldigung, ist dieser Platz hier noch frei? Darf ich mich kurz setzen?',
-            translation: 'Disculpa, ¿está libre este asiento? ¿Puedo sentarme un momento?',
+            german: 'Entschuldigung, ist dieser Platz hier noch frei? Darf ich mich kurz an den Tisch setzen?',
+            translation: 'Disculpa, ¿está libre este asiento? ¿Puedo sentarme un momento a la mesa?',
             charmDelta: +25,
             heartDelta: 0,
-            feedback: '¡Excelente educación y cortesía en A2! Lena te sonríe y retira su bolso.',
-            herReply: 'Ja, natürlich! Nimm gerne Platz. Ich warte auf niemanden.',
-            herReplyEs: '¡Sí, por supuesto! Toma asiento con gusto. No estoy esperando a nadie.'
+            feedback: '¡Excelente educación y cortesía en A2! Lena sonríe y aparta sus carpetas de dibujo.',
+            herReply: 'Ja, natürlich! Nimm gerne Platz. Ich zeichne hier nur ein bisschen.',
+            herReplyEs: '¡Sí, por supuesto! Toma asiento con gusto. Solo estoy dibujando un poco aquí.'
           },
           {
             german: 'Hier sitze ich jetzt. Gib mir mal die Speisekarte.',
@@ -587,8 +587,8 @@ export const datingScenarios = [
             charmDelta: -30,
             heartDelta: -1,
             feedback: 'Demasiado brusco e imperativo.',
-            herReply: 'Ähm... bitte? Du bist ja nicht gerade besonders höflich.',
-            herReplyEs: 'Ehm... ¿perdona? No eres precisamente muy educado.'
+            herReply: 'Ähm... bitte? Ein "Bitte" wäre nett gewesen.',
+            herReplyEs: 'Ehm... ¿perdona? Un "por favor" habría estado bien.'
           }
         ]
       },
@@ -599,47 +599,47 @@ export const datingScenarios = [
         herTranslation: 'El café aquí sabe realmente fantástico. ¿A ti también te gusta beber capuchino?',
         options: [
           {
-            german: 'Ja, total! Der Cappuccino sieht lecker aus. Könnte ich dir vielleicht noch ein Croissant dazu bestellen?',
-            translation: '¡Sí, totalmente! El capuchino tiene una pinta deliciosa. ¿Podría pedirte quizás un cruasán para acompañar?',
+            german: 'Ja, total! Der Cappuccino sieht lecker aus. Welchen Kuchen kannst du hier empfehlen?',
+            translation: '¡Sí, totalmente! El capuchino tiene una pinta deliciosa. ¿Qué pastel puedes recomendar aquí?',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Uso magistral del Konjunktiv II de cortesía! A Lena le brillan los ojos.',
-            herReply: 'Oh, wie aufmerksam von dir! Ein Schokocroissant wäre ein Traum.',
-            herReplyEs: '¡Oh, qué detallista eres! Un cruasán de chocolate sería un sueño.'
+            feedback: '¡Uso natural del acusativo ("Welchen Kuchen") en una charla cotidiana de cafetería!',
+            herReply: 'Der Apfelstrudel und die Schokocroissants sind hier frisch aus dem Ofen!',
+            herReplyEs: '¡El strudel de manzana y los cruasanes de chocolate están recién salidos del horno!'
           }
         ]
       },
       {
         step: 3,
-        situation: 'Es momento de proponer un segundo encuentro antes de marcharte.',
-        herLine: 'Es war wirklich schön mit dir! Ich muss aber gleich los zum Atelier.',
-        herTranslation: '¡Ha sido realmente agradable contigo! Pero tengo que irme ya hacia el taller.',
+        situation: 'Lena recoge sus lápices de diseño antes de ir a su estudio.',
+        herLine: 'Es war sehr nett, mit dir zu plaudern! Ich muss jetzt leider weiter ins Grafikstudio.',
+        herTranslation: '¡Ha sido muy agradable charlar contigo! Ahora lamentablemente tengo que seguir hacia el estudio gráfico.',
         options: [
           {
-            german: 'Ich fand es auch super! Hättest du Lust, am Wochenende zusammen spazieren zu gehen? Gibst du mir deine Nummer?',
-            translation: '¡A mí también me pareció genial! ¿Te apetecería dar un paseo juntos el fin de semana? ¿Me das tu número?',
+            german: 'Hat mich auch sehr gefreut! Viel Erfolg bei deinem Projekt und bis zum nächsten Mal im Café!',
+            translation: '¡A mí también me dio mucho gusto! ¡Mucho éxito con tu proyecto y hasta la próxima en el café!',
             charmDelta: +40,
             heartDelta: 0,
-            feedback: '¡Propuesta perfecta en A2!',
-            herReply: 'Sehr gerne! Schreib mir einfach bei WhatsApp: 0176-55443322. Bis Samstag!',
-            herReplyEs: '¡Con mucho gusto! Escríbeme a WhatsApp. ¡Hasta el sábado!'
+            feedback: '¡Despedida cordial y 100% idiomática en alemán!',
+            herReply: 'Danke dir! Ich bin fast jeden Vormittag hier. Bis bald!',
+            herReplyEs: '¡Gracias! Estoy casi todas las mañanas por aquí. ¡Hasta pronto!'
           }
         ]
       }
     ]
   },
 
-  // 7. SOPHIE - LA CHICA INTELECTUAL / ACADÉMICA (LMU München)
+  // 7. SOPHIE - BIBLIOTECA UNIVERSITARIA (LMU München)
   {
     id: 'date_munich',
     name: 'Sophie',
     age: 23,
-    archetype: 'Intelectual & Académica',
+    archetype: 'Académica & Literatura',
     city: 'München (LMU)',
     role: 'Estudiante de Historia del Arte & Filología',
     image: 'characters/munich_library_date.jpg',
     location: 'Universitätsbibliothek München',
-    ambience: 'Biblioteca clásica con mesas de madera noble. Sophie lleva gafas elegantes y está hojeando un gran catálogo de arte.',
+    ambience: 'Biblioteca clásica con mesas de madera noble. Sophie lleva gafas elegantes y está consultando un gran catálogo de arte.',
     item: {
       name: 'Das Buch',
       article: 'das',
@@ -659,33 +659,33 @@ export const datingScenarios = [
     steps: [
       {
         step: 1,
-        situation: 'Te sientas en la mesa de enfrente en la biblioteca.',
-        herLine: '(flüstert leise) Pssst... hallo! Suchst du auch Fachliteratur für die Hausarbeit?',
-        herTranslation: '(susurra en voz baja) Pssst... ¡hola! ¿Tú también buscas bibliografía para el trabajo de curso?',
+        situation: 'Compartes mesa de estudio en la biblioteca de la universidad en Múnich.',
+        herLine: '(flüstert leise) Pssst... hallo! Suchst du auch Fachliteratur für das Seminar?',
+        herTranslation: '(susurra en voz baja) Pssst... ¡hola! ¿Tú también buscas bibliografía para el seminario?',
         options: [
           {
-            german: 'Entschuldige die Störung, aber das Buch über den "Blauen Reiter" sieht faszinierend aus. Interessierst du dich für Kunst?',
-            translation: 'Disculpa la molestia, pero el libro sobre "Der Blaue Reiter" se ve fascinante. ¿Te interesa el arte?',
+            german: 'Entschuldige die Störung, aber das Buch über den "Blauen Reiter" sieht faszinierend aus. Studierst du Kunstgeschichte?',
+            translation: 'Disculpa la molestia, pero el libro sobre "Der Blaue Reiter" se ve fascinante. ¿Estudias Historia del Arte?',
             charmDelta: +30,
             heartDelta: 0,
-            feedback: '¡Uso perfecto de sich interessieren für!',
-            herReply: '(lächelt) Ja, total! Kandinsky und Franz Marc sind meine Lieblingskünstler hier in München.',
-            herReplyEs: '(sonríe) ¡Sí, totalmente! Kandinsky y Franz Marc son mis artistas favoritos.'
+            feedback: '¡Excelente pregunta académica para romper el hielo entre estudiantes!',
+            herReply: '(lächelt) Ja, genau! Kandinsky und Franz Marc sind mein Thema für die Abschlussarbeit.',
+            herReplyEs: '(sonríe) ¡Sí, exacto! Kandinsky y Franz Marc son mi tema de trabajo final.'
           }
         ]
       },
       {
         step: 2,
-        situation: 'A Sophie se le acaba la tinta del bolígrafo.',
+        situation: 'A Sophie se le acaba la tinta del bolígrafo mientras toma apuntes.',
         herLine: 'Mist, mein Stift schreibt nicht mehr... Hast du vielleicht einen Kugelschreiber für mich?',
         herTranslation: 'Vaya, mi bolígrafo ya no escribe... ¿Tienes quizás un bolígrafo para mí?',
         options: [
           {
-            german: 'Klar, hier bitte! Du kannst meinen blauen Kugelschreiber gern behalten.',
-            translation: '¡Claro, aquí tienes! Puedes quedarte con mi bolígrafo azul si quieres.',
+            german: 'Klar, hier bitte! Du kannst meinen blauen Kugelschreiber gern behalten, ich habe noch einen zweiten.',
+            translation: '¡Claro, aquí tienes! Puedes quedarte con mi bolígrafo azul si quieres, tengo un segundo.',
             charmDelta: +30,
             heartDelta: 0,
-            feedback: '¡Generoso y natural con el acusativo!',
+            feedback: '¡Generoso y natural usando el acusativo masculino ("meinen blauen Kugelschreiber")!',
             herReply: 'Tausend Dank! Du hast gerade meine Zusammenfassung gerettet.',
             herReplyEs: '¡Mil gracias! Acabas de salvar mi resumen.'
           }
@@ -693,39 +693,39 @@ export const datingScenarios = [
       },
       {
         step: 3,
-        situation: 'Sophie cierra el libro y necesita un respiro.',
-        herLine: 'Puh, mein Kopf raucht! Ich brauche dringend frische Luft.',
-        herTranslation: 'Uff, ¡me echa humo la cabeza! Necesito aire fresco urgentemente.',
+        situation: 'Sophie cierra el catálogo tras dos horas de lectura intensiva.',
+        herLine: 'Puh, mein Kopf raucht! Ich mache jetzt erst mal Pause in der Mensa.',
+        herTranslation: 'Uff, ¡me echa humo la cabeza! Voy a hacer una pausa en la cafetería universitaria.',
         options: [
           {
-            german: 'Wie wäre es mit einer kleinen Pause im Englischen Garten? Wir könnten ein Eis essen!',
-            translation: '¿Qué te parecería un descanso en el Jardín Inglés? ¡Podríamos tomar un helado!',
+            german: 'Gute Idee! Ich hole mir auch einen Kaffee in der Mensa. Gehen wir zusammen rüber?',
+            translation: '¡Buena idea! Yo también voy por un café a la cafetería. ¿Vamos juntos hacia allá?',
             charmDelta: +40,
             heartDelta: 0,
-            feedback: '¡Plan inmejorable en Múnich!',
-            herReply: 'Das ist die beste Idee des Tages! Lass uns gehen!',
-            herReplyEs: '¡Es la mejor idea del día! ¡Vamos!'
+            feedback: '¡Compañerismo universitario natural y fluido!',
+            herReply: 'Sehr gern! Dann kannst du mir erzählen, was du studierst.',
+            herReplyEs: '¡Con mucho gusto! Así me cuentas qué estudias tú.'
           }
         ]
       }
     ]
   },
 
-  // 8. HANNAH - LA CHICA DE VIAJES Y VERANO (Alster Hamburg)
+  // 8. HANNAH - CHARLA DE VIAJES EN EL PUERTO (Alster Hamburg)
   {
     id: 'date_hamburg',
     name: 'Hannah',
     age: 25,
-    archetype: 'Viajera & Relajada',
+    archetype: 'Viajes & Fotografía',
     city: 'Hamburg (Binnenalster)',
-    role: 'Fotógrafa & Amante de los viajes',
+    role: 'Fotógrafa Documental & Viajera',
     image: 'characters/hamburg_summer_date.jpg',
     location: 'Sonnenterrasse an der Alster',
-    ambience: 'Terraza al atardecer junto al lago Alster con veleros de fondo y spritz espumoso.',
+    ambience: 'Terraza al atardecer junto al lago Alster con veleros de fondo. Hannah revisa las fotos de su cámara réflex.',
     item: {
       name: 'Die Sonnenbrille',
       article: 'die',
-      meaning: 'las gafas de sol chic',
+      meaning: 'las gafas de sol polarizadas',
       palette: ['transparent', '#1c1917', '#d97706', '#475569'],
       grid: [
         [0, 0, 0, 0, 0, 0, 0, 0],
@@ -741,52 +741,52 @@ export const datingScenarios = [
     steps: [
       {
         step: 1,
-        situation: 'El atardecer en Hamburgo sobre el agua.',
-        herLine: 'Moin moin! Hamburg zeigt sich heute von seiner besten Seite, findest du nicht auch?',
-        herTranslation: '¡Moin moin! Hamburgo se muestra hoy en su mejor faceta, ¿no te parece?',
+        situation: 'En una terraza compartida junto al lago Alster en Hamburgo, Hannah comenta sobre el buen clima.',
+        herLine: 'Moin moin! Hamburg zeigt sich heute endlich mal ohne Regen, findest du nicht auch?',
+        herTranslation: '¡Moin moin! Hamburgo se muestra hoy por fin sin lluvia, ¿no te parece?',
         options: [
           {
-            german: 'Moin! Absolut, der Sonnenuntergang über der Alster ist wunderschön – fast so schön wie dein Lächeln.',
-            translation: '¡Moin! Totalmente, el atardecer sobre el Alster es precioso, casi tan bonito como tu sonrisa.',
+            german: 'Moin! Absolut, das Licht über der Alster ist heute perfekt zum Fotografieren.',
+            translation: '¡Moin! Totalmente, la luz sobre el Alster hoy está perfecta para fotografiar.',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Saludo norteño con piropo elegante!',
-            herReply: 'Oh, da weiß aber jemand, wie man charmant ist! Setz dich gerne zu mir.',
-            herReplyEs: '¡Oh, vaya, alguien sabe cómo ser encantador! Siéntate conmigo con gusto.'
+            feedback: '¡Saludo norteño ("Moin!") y observación conectada con su profesión!',
+            herReply: 'Stimmt genau! Ich habe gerade eine Serie über die Segelboote gemacht.',
+            herReplyEs: '¡Exacto! Acabo de hacer una serie de fotos sobre los veleros.'
           }
         ]
       },
       {
         step: 2,
-        situation: 'Hannah disfruta de su bebida al sol.',
-        herLine: 'Ich liebe diese Sommerabende in Hamburg. Was trinkst du denn Schönes?',
-        herTranslation: 'Me encantan estas tardes de verano en Hamburgo. ¿Y tú qué estás tomando de rico?',
+        situation: 'Conversan sobre lugares recomendados para visitar en el norte de Alemania.',
+        herLine: 'Bist du zum ersten Mal in Hamburg oder kennst du dich hier schon ein bisschen aus?',
+        herTranslation: '¿Estás por primera vez en Hamburgo o ya conoces un poco la ciudad?',
         options: [
           {
-            german: 'Ich hole mir gerade einen Aperol Spritz. Darf ich mit dir anstoßen? Auf den schönen Abend!',
-            translation: 'Iba a pedirme justo un Aperol Spritz. ¿Puedo brindar contigo? ¡Por la bonita tarde!',
+            german: 'Ich bin erst seit ein paar Tagen hier. Welche Viertel am Hafen kannst du mir empfehlen?',
+            translation: 'Solo llevo un par de días aquí. ¿Qué barrios junto al puerto me puedes recomendar?',
             charmDelta: +35,
             heartDelta: 0,
-            feedback: '¡Brindis con acusativo impecable!',
-            herReply: 'Zum Wohl! Auf einen perfekten Feierabend am Wasser!',
-            herReplyEs: '¡Salud! ¡Por un perfecto fin de jornada laboral junto al agua!'
+            feedback: '¡Excelente uso de "seit + Dativ" y petición de recomendaciones!',
+            herReply: 'Du musst unbedingt durch die Speicherstadt laufen und danach mit der Fähre 62 fahren!',
+            herReplyEs: '¡Tienes que caminar sin falta por la Speicherstadt y luego tomar el ferri 62!'
           }
         ]
       },
       {
         step: 3,
-        situation: 'Anochece sobre el muelle.',
-        herLine: 'Ich wollte später noch zur Elbphilharmonie spazieren.',
-        herTranslation: 'Quería pasear más tarde hacia la Filarmónica del Elba.',
+        situation: 'Hannah guarda su cámara para ir a tomar fotos del atardecer en el puerto.',
+        herLine: 'Ich gehe gleich noch Richtung Elbphilharmonie, um das Abendlicht einzufangen.',
+        herTranslation: 'Voy a ir ahora hacia la Filarmónica del Elba para captar la luz del atardecer.',
         options: [
           {
-            german: 'Könnte ich dich begleiten? Ich kenne einen tollen Aussichtspunkt am Hafen!',
-            translation: '¿Podría acompañarte? ¡Conozco un mirador genial en el puerto!',
+            german: 'Darf ich ein Stück mitkommen? Ich wollte mir die Aussichtsplattform dort ohnehin ansehen!',
+            translation: '¿Puedo acompañarte un tramo? ¡De todas formas quería ver el mirador de allí!',
             charmDelta: +40,
             heartDelta: 0,
-            feedback: '¡Cierre con iniciativa y cortesía!',
-            herReply: 'Abgemacht! Zeig mir deinen Lieblingsplatz. Komm, gehen wir!',
-            herReplyEs: '¡Trato hecho! Muéstrame tu rincón favorito. ¡Vamos!'
+            feedback: '¡Conversación fluida y amistosa con el adverbio "ohnehin"!',
+            herReply: 'Klar, komm gern mit! Von oben hat man den besten Blick über den ganzen Hafen.',
+            herReplyEs: '¡Claro, ven con gusto! Desde arriba se tiene la mejor vista de todo el puerto.'
           }
         ]
       }

@@ -8,33 +8,46 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
-export default function YodaSyntaxTrainer({ setActiveTab }) {
+export default function YodaSyntaxTrainer({ setActiveTab, quotesData, storyData, edition = 'es_de' }) {
+  const quotes = (quotesData && quotesData.length > 0) ? quotesData : yodaQuotesList;
+  const story = storyData || yodaHistoryStory;
+
   const [activeTabMode, setActiveTabMode] = useState('game'); // 'game' | 'story' | 'howToPlay'
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [score, setScore] = useState(0);
 
-  const currentQuote = yodaQuotesList[currentIndex] || yodaQuotesList[0];
-
-  // Generar opciones mezclando la respuesta correcta con las erróneas
-  const [shuffledOptions, setShuffledOptions] = useState(() => {
-    return prepareOptions(currentQuote);
-  });
+  const currentQuote = quotes[currentIndex] || quotes[0] || {};
 
   function prepareOptions(quote) {
+    if (!quote) return [];
     const correctOpt = {
       text: quote.standardGerman,
       isCorrect: true,
-      explanation: '¡Excelente! En alemán estándar (Hochdeutsch), el verbo conjugado ocupa la posición 2 de la oración principal.'
+      explanation: quote.explanation || (edition === 'de_es' 
+        ? 'Richtig! Korrekte spanische Syntax & Modus.' 
+        : '¡Excelente! En alemán estándar (Hochdeutsch), el verbo conjugado ocupa la posición 2 de la oración principal.')
     };
-    const wrongOpts = quote.wrongOptions.map(o => ({
+    const wrongOpts = (quote.wrongOptions || []).map(o => ({
       text: o.text,
       isCorrect: false,
       explanation: o.explanation
     }));
     return [correctOpt, ...wrongOpts].sort(() => Math.random() - 0.5);
   }
+
+  // Generar opciones mezclando la respuesta correcta con las erróneas
+  const [shuffledOptions, setShuffledOptions] = useState(() => {
+    return prepareOptions(currentQuote);
+  });
+
+  React.useEffect(() => {
+    setCurrentIndex(0);
+    setSelectedOption(null);
+    setIsAnswered(false);
+    setShuffledOptions(prepareOptions(quotes[0]));
+  }, [quotesData]);
 
   const handleSelectOption = (opt) => {
     if (isAnswered) return;
@@ -53,11 +66,11 @@ export default function YodaSyntaxTrainer({ setActiveTab }) {
   };
 
   const handleNextQuote = () => {
-    const nextIdx = (currentIndex + 1) % yodaQuotesList.length;
+    const nextIdx = (currentIndex + 1) % quotes.length;
     setCurrentIndex(nextIdx);
     setSelectedOption(null);
     setIsAnswered(false);
-    setShuffledOptions(prepareOptions(yodaQuotesList[nextIdx]));
+    setShuffledOptions(prepareOptions(quotes[nextIdx]));
   };
 
   const handleRestart = () => {
@@ -65,15 +78,15 @@ export default function YodaSyntaxTrainer({ setActiveTab }) {
     setSelectedOption(null);
     setIsAnswered(false);
     setScore(0);
-    setShuffledOptions(prepareOptions(yodaQuotesList[0]));
+    setShuffledOptions(prepareOptions(quotes[0]));
   };
 
-  // Reproducción de voz nativa SOLO para el alemán estándar correcto
+  // Reproducción de voz nativa SOLO para la frase estándar correcta
   const speakCorrectGerman = (text) => {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'de-DE';
+      utterance.lang = edition === 'de_es' ? 'es-ES' : 'de-DE';
       utterance.rate = 0.88;
       window.speechSynthesis.speak(utterance);
     }
@@ -139,7 +152,7 @@ export default function YodaSyntaxTrainer({ setActiveTab }) {
           {/* Progress / Status Bar */}
           <div className="flex items-center justify-between text-xs font-mono text-stone-500">
             <span className="font-bold text-stone-800">
-              Frase {currentIndex + 1} de {yodaQuotesList.length}
+              Frase {currentIndex + 1} de {quotes.length}
             </span>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
@@ -322,20 +335,20 @@ export default function YodaSyntaxTrainer({ setActiveTab }) {
               Historia de la Traducción & Lingüística Aplicada
             </span>
             <h3 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 mt-2">
-              {yodaHistoryStory.title}
+              {story.title}
             </h3>
             <p className="text-xs font-serif italic text-stone-500 mt-1">
-              {yodaHistoryStory.subtitle} • {yodaHistoryStory.year}
+              {story.subtitle} • {story.year}
             </p>
           </div>
 
           <div className="p-5 rounded-2xl bg-amber-50/60 border border-amber-200 text-xs text-amber-950 font-mono space-y-1">
-            <div><strong>Equipo Histórico:</strong> {yodaHistoryStory.protagonists}</div>
-            <div><strong>Estudio:</strong> Berliner Synchron (Berlín Occidental, 1980)</div>
+            <div><strong>Equipo Histórico:</strong> {story.protagonists}</div>
+            <div><strong>Estudio:</strong> {story.studio || 'Berliner Synchron (1980)'}</div>
           </div>
 
           <div className="prose prose-stone text-xs sm:text-sm font-serif leading-relaxed text-stone-700 whitespace-pre-line space-y-4">
-            {yodaHistoryStory.article}
+            {story.article}
           </div>
 
           <div className="p-6 rounded-2xl bg-stone-900 text-white space-y-3 mt-6">

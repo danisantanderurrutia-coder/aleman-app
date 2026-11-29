@@ -9,9 +9,16 @@ class SpeechService {
     this.spanishVoice = null;
     this.rate = 0.9; // Velocidad pedagógica natural
     this.engine = 'neural'; // 'neural' | 'browser'
+    this.defaultLang = 'de'; // 'de' para ES➔DE / EN➔DE, 'es' para DE➔ES
     this.currentAudio = null;
     this.audioCache = new Map();
     this.initVoices();
+  }
+
+  setDefaultTargetLang(lang) {
+    if (lang === 'de' || lang === 'es') {
+      this.defaultLang = lang;
+    }
   }
 
   initVoices() {
@@ -75,23 +82,26 @@ class SpeechService {
   }
 
   detectLanguage(text) {
-    if (!text) return 'de';
+    const fallback = this.defaultLang || 'de';
+    if (!text) return fallback;
     // Caracteres españoles indiscutibles
     if (/[¿¡ñáíóú]/i.test(text)) return 'es';
     // Caracteres alemanes indiscutibles
     if (/[äöüß]/i.test(text)) return 'de';
 
     const words = text.toLowerCase().match(/[a-z]+/g) || [];
-    if (words.length === 0) return 'de';
+    if (words.length === 0) return fallback;
 
     const esTokens = new Set([
       'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'al', 'del', 'de', 'en', 'y', 'o',
-      'que', 'por', 'para', 'con', 'es', 'son', 'fue', 'era', 'no', 'si', 'hombre', 'perro',
-      'mujer', 'este', 'esta', 'esto', 'mi', 'mis', 'tu', 'tus', 'su', 'sus', 'nuestro', 'nuestra',
-      'como', 'cuando', 'donde', 'porque', 'pero', 'tengo', 'tiene', 'tienen', 've', 'veo', 'vemos',
-      'hola', 'gracias', 'buenos', 'dias', 'mucho', 'tambien', 'veces', 'aqui', 'alla', 'solo',
-      'lo', 'le', 'les', 'se', 'me', 'te', 'nos', 'alguien', 'amigo', 'amiga', 'hablar', 'aprender',
-      'caso', 'casos', 'oracion', 'frase', 'sujeto', 'objeto', 'directo', 'indirecto'
+      'que', 'por', 'para', 'con', 'es', 'son', 'fue', 'era', 'esta', 'estan', 'estoy', 'estas', 'hay',
+      'no', 'si', 'hombre', 'perro', 'mujer', 'este', 'esto', 'mi', 'mis', 'tu', 'tus', 'su', 'sus',
+      'nuestro', 'nuestra', 'como', 'cuando', 'donde', 'porque', 'pero', 'tengo', 'tiene', 'tienen',
+      've', 'veo', 'vemos', 'hola', 'gracias', 'buenos', 'dias', 'mucho', 'tambien', 'veces', 'aqui',
+      'alla', 'solo', 'lo', 'le', 'les', 'se', 'me', 'te', 'nos', 'alguien', 'amigo', 'amiga',
+      'hablar', 'aprender', 'caso', 'casos', 'oracion', 'frase', 'sujeto', 'objeto', 'directo',
+      'indirecto', 'ser', 'estar', 'fiesta', 'casa', 'piso', 'cana', 'tapas', 'cuenta', 'madrugada',
+      'sobremesa', 'quedar', 'estrenar', 'llevar', 'llevo', 'aunque', 'espero', 'vengas', 'tengas'
     ]);
 
     const deTokens = new Set([
@@ -112,6 +122,7 @@ class SpeechService {
       if (deTokens.has(w)) deScore += 2;
     }
 
+    if (esScore === deScore) return fallback;
     return esScore > deScore ? 'es' : 'de';
   }
 

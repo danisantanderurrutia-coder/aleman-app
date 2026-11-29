@@ -7,12 +7,27 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
-export default function ProgressionRoadmap({ progress, setProgress, setActiveTab, isEmbedded = false }) {
+export default function ProgressionRoadmap({ 
+  progress, 
+  setProgress, 
+  setActiveTab, 
+  isEmbedded = false,
+  roadmapData,
+  milestonesData,
+  edition = 'es_de'
+}) {
+  const activeRoadmap = (roadmapData && roadmapData.length > 0) ? roadmapData : curriculumRoadmap;
+  const activeMilestones = (milestonesData && milestonesData.length > 0) ? milestonesData : cefrMilestones;
+
   const currentDay = progress.curriculumDay || 1;
   const [selectedDayNum, setSelectedDayNum] = useState(currentDay);
 
+  React.useEffect(() => {
+    setSelectedDayNum(progress.curriculumDay || 1);
+  }, [roadmapData, progress.curriculumDay]);
+
   const completedDays = progress.completedCurriculumDays || [];
-  const selectedDayData = curriculumRoadmap.find(d => d.day === selectedDayNum) || curriculumRoadmap[0];
+  const selectedDayData = activeRoadmap.find(d => d.day === selectedDayNum) || activeRoadmap[0] || {};
 
   const handleMarkDayComplete = () => {
     if (completedDays.includes(selectedDayNum)) return;
@@ -70,7 +85,7 @@ export default function ProgressionRoadmap({ progress, setProgress, setActiveTab
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {cefrMilestones.filter(m => m.level !== 'A1').map((m) => {
+          {activeMilestones.filter(m => m.level !== 'A1').map((m) => {
             const isCurrent = m.level === 'A2';
             const isNext = m.level === 'B1';
 
@@ -122,12 +137,12 @@ export default function ProgressionRoadmap({ progress, setProgress, setActiveTab
             Selecciona el Día del Currículum:
           </span>
           <span className="text-xs font-mono text-stone-600">
-            {completedDays.length} de {curriculumRoadmap.length} jornadas superadas
+            {completedDays.length} de {activeRoadmap.length} jornadas superadas
           </span>
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-          {curriculumRoadmap.map((item) => {
+          {activeRoadmap.map((item) => {
             const isSelected = item.day === selectedDayNum;
             const isDone = completedDays.includes(item.day);
             const isUnlocked = item.day <= currentDay;

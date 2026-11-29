@@ -23,14 +23,27 @@ const categoryIcons = {
   Users: Users
 };
 
-export default function DailySprintTrainer({ progress, setProgress, setActiveTab, onOpenCalendar, onAddConsecutiveDay }) {
+export default function DailySprintTrainer({ 
+  progress, 
+  setProgress, 
+  setActiveTab, 
+  onOpenCalendar, 
+  onAddConsecutiveDay,
+  sprintsData,
+  edition = 'es_de'
+}) {
+  const sprints = (sprintsData && sprintsData.length > 0) ? sprintsData : dailySprintsData;
   // Mode: 'sprint' (7 palabras del día) o 'repository' (archivo / baúl de palabras aprendidas)
   const [viewMode, setViewMode] = useState('sprint');
 
   // Rotación guiada por el Día de Estudio del usuario (Día 1, 2, 3...)
   const curriculumDay = progress.curriculumDay || 1;
-  const todayDefaultIdx = (curriculumDay - 1) % dailySprintsData.length;
+  const todayDefaultIdx = (curriculumDay - 1) % (sprints.length || 1);
   const [selectedDayIdx, setSelectedDayIdx] = useState(todayDefaultIdx);
+
+  React.useEffect(() => {
+    setSelectedDayIdx((curriculumDay - 1) % (sprints.length || 1));
+  }, [sprints, curriculumDay]);
 
   // Search and filter in Repository
   const [searchQuery, setSearchQuery] = useState('');
@@ -38,18 +51,18 @@ export default function DailySprintTrainer({ progress, setProgress, setActiveTab
   const [selectedCategory, setSelectedCategory] = useState('all'); // 'all' or category id from Doc 4
   const [onlyLearnedFilter, setOnlyLearnedFilter] = useState(false);
 
-  const sprint = dailySprintsData[selectedDayIdx] || dailySprintsData[0];
+  const sprint = sprints[selectedDayIdx] || sprints[0] || { words: [] };
   const sprintKey = `daily_sprint_${sprint.id}`;
   const masteredInDay = (progress[sprintKey] || []);
 
   const todayDate = getTodayDate();
   const questsState = progress[`quests_${todayDate}`] || {};
-  const isSprintFinished = masteredInDay.length >= sprint.words.length;
+  const isSprintFinished = masteredInDay.length >= (sprint.words?.length || 0);
   const effectiveVocabDone = questsState.vocabDone || isSprintFinished;
   const allQuestsDone = !!(questsState.focusDone && effectiveVocabDone && questsState.grammarDone);
 
   // Collect all words across sprint days
-  const allSprintWords = dailySprintsData.flatMap(d => 
+  const allSprintWords = sprints.flatMap(d => 
     d.words.map(w => ({
       ...w,
       source: 'sprint',
@@ -106,7 +119,7 @@ export default function DailySprintTrainer({ progress, setProgress, setActiveTab
       updatedList = [...currentList, wordId];
       addXP(5);
       
-      const targetSprint = dailySprintsData.find(d => d.id === sprintId) || sprint;
+      const targetSprint = sprints.find(d => d.id === sprintId) || sprint;
       if (updatedList.length === targetSprint.words.length) {
         addXP(25);
         confetti({
@@ -249,7 +262,7 @@ export default function DailySprintTrainer({ progress, setProgress, setActiveTab
         <>
           {/* Day Cycle Selector Bar */}
           <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6 no-scrollbar">
-            {dailySprintsData.map((d, idx) => {
+            {sprints.map((d, idx) => {
               const isSelected = idx === selectedDayIdx;
               const isCurrentStudyDay = idx === todayDefaultIdx;
               const daySprintKey = `daily_sprint_${d.id}`;

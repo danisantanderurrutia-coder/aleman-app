@@ -3,31 +3,38 @@ import { vocabularyList } from '../data/vocabulary';
 import { grammarTopics } from '../data/grammar';
 import { dialoguesData } from '../data/dialogues';
 import { sentencePuzzles } from '../data/sentenceBuilder';
+import { getEditionData } from '../data/editions';
 import { 
   BarChart3, Award, Flame, Zap, Trophy, CheckCircle, 
   BookOpen, Layers, MessageSquare, Puzzle, Bookmark, Check, ArrowRight, GraduationCap,
   LayoutGrid, Compass, MapPin, Sparkles, Heart, Music, Ghost, Palette, Library, Sun
 } from 'lucide-react';
 
-export default function ProgressDashboard({ progress, setActiveTab, onOpenClaraMentor }) {
+export default function ProgressDashboard({ progress, setActiveTab, onOpenClaraMentor, edition = 'es_de' }) {
+  const editionData = getEditionData(edition);
+  const currentVocabList = editionData.vocabularyList || vocabularyList;
+  const currentGrammarTopics = editionData.grammarTopics || grammarTopics;
+  const currentDialogues = editionData.dialogues || dialoguesData;
+  const currentSentences = editionData.sentencePuzzles || sentencePuzzles;
+
   // Graphing Mode Switcher: 'campus' (Blueprint del campus), 'matrix' (Cuadrícula 8x8), 'radar' (Radar de competencias), 'timeline' (Línea de progresión)
   const [graphMode, setGraphMode] = useState('campus');
 
-  const totalVocab = vocabularyList.length;
+  const totalVocab = currentVocabList.length || 1;
   const masteredVocabCount = (progress.masteredVocab || []).length;
   const vocabPercent = Math.round((masteredVocabCount / totalVocab) * 100);
 
-  const totalGrammarExercises = grammarTopics.reduce((acc, t) => acc + t.exercises.length, 0);
+  const totalGrammarExercises = currentGrammarTopics.reduce((acc, t) => acc + (t.exercises?.length || 0), 0) || 1;
   const completedGrammarCount = Object.values(progress.completedGrammarExercises || {}).reduce(
     (acc, list) => acc + (list ? list.length : 0),
     0
   );
   const grammarPercent = Math.round((completedGrammarCount / totalGrammarExercises) * 100);
 
-  const totalDialogues = dialoguesData.length;
+  const totalDialogues = currentDialogues.length || 1;
   const completedDialoguesCount = (progress.completedDialogues || []).length;
 
-  const totalSentences = sentencePuzzles.length;
+  const totalSentences = currentSentences.length || 1;
   const completedSentencesCount = (progress.completedSentences || []).length;
 
   let subLevel = 'A2.1 Inicial';
@@ -51,11 +58,11 @@ export default function ProgressDashboard({ progress, setActiveTab, onOpenClaraM
     {
       id: 'dating',
       name: 'Café Tandem Kreuzberg',
-      subtitle: 'Flirt & Date Conversacional',
+      subtitle: 'Sprachtandem & Vida Social',
       category: 'Competencia Pragmática',
       level: 'A2 Conversación',
       drawingType: 'coffee',
-      desc: 'Practica alemán real con Clara y citas en Berlín. Aprende el por qué de las expresiones y objetos situacionales.',
+      desc: 'Practica conversaciones reales con Clara y amigos en Berlín, Múnich y Hamburgo usando expresiones y objetos situacionales.',
       progress: `${(progress.datingProgress || []).length || 1} encuentros`,
       percent: Math.min(100, ((progress.datingProgress || []).length || 1) * 33),
       color: 'rose'
@@ -583,7 +590,7 @@ export default function ProgressDashboard({ progress, setActiveTab, onOpenClaraM
                   </span>
                 </div>
                 <p className="text-xs text-stone-600 mb-3">
-                  Intercambio fluido en Berlín, citas de tandem y canciones en karaoke.
+                  Intercambio fluido en Berlín, charlas de tandem y canciones en karaoke.
                 </p>
                 <div className="w-full h-2.5 bg-rose-100 rounded-full overflow-hidden">
                   <div className="h-full bg-rose-600 rounded-full transition-all" style={{ width: `${Math.min(100, (completedDialoguesCount + 1) * 35)}%` }} />

@@ -1,6 +1,37 @@
-// Manejo de almacenamiento local para progreso, XP, racha y estadísticas
+// Manejo de almacenamiento local para progreso, XP, racha, estadísticas y edición lingüística activa
 
-const STORAGE_KEY = 'deutschmeister_a2_progress';
+const EDITION_STORAGE_KEY = 'linguistic_platform_active_edition';
+
+export const EDITION_STORAGE_KEYS = {
+  es_de: 'deutschmeister_a2_progress', // Preserva el 100% del progreso actual en ES ➔ DE
+  de_es: 'spanischmeister_de_es_progress',
+  en_de: 'deutschmeister_en_de_progress',
+};
+
+export const getActiveEdition = () => {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const saved = window.localStorage.getItem(EDITION_STORAGE_KEY);
+      if (saved && EDITION_STORAGE_KEYS[saved]) return saved;
+    }
+  } catch (_) {}
+  return 'es_de';
+};
+
+export const setActiveEdition = (editionId) => {
+  if (!EDITION_STORAGE_KEYS[editionId]) return 'es_de';
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(EDITION_STORAGE_KEY, editionId);
+    }
+  } catch (_) {}
+  return editionId;
+};
+
+const getStorageKey = (editionOverride = null) => {
+  const ed = editionOverride || getActiveEdition();
+  return EDITION_STORAGE_KEYS[ed] || EDITION_STORAGE_KEYS.es_de;
+};
 
 // Helper de fecha local inmutable a diferencias de zona horaria (UTC vs Local)
 export const getLocalDateString = (d = new Date()) => {
@@ -41,7 +72,7 @@ export const getCurrentStudyDate = (now = new Date(), cutoffHour = 4) => {
 
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
+        const raw = window.localStorage.getItem(getStorageKey());
         if (raw) {
           const parsed = JSON.parse(raw);
           const yesterdayLog = parsed.calendarLogs?.[yesterdayStr];
@@ -181,9 +212,9 @@ const defaultState = {
   calendarLogs: {},
 };
 
-export const getProgress = () => {
+export const getProgress = (editionOverride = null) => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(getStorageKey(editionOverride));
     if (!raw) return defaultState;
     const data = JSON.parse(raw);
     
@@ -218,11 +249,11 @@ export const getProgress = () => {
   }
 };
 
-export const saveProgress = (updates) => {
+export const saveProgress = (updates, editionOverride = null) => {
   try {
-    const current = getProgress();
+    const current = getProgress(editionOverride);
     const updated = { ...current, ...updates };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    localStorage.setItem(getStorageKey(editionOverride), JSON.stringify(updated));
     return updated;
   } catch (e) {
     console.error('Error saving to localStorage', e);
