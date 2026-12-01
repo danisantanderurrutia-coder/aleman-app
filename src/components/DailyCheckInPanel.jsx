@@ -68,31 +68,61 @@ export default function DailyCheckInPanel({
     claimedBonus: false
   };
 
-  // Progression Curriculum System por Día de Estudio (1 a 7)
+  // Progression Curriculum System por Día de Estudio (1 a 7), adaptado al idioma activo
+  const isIt = edition === 'es_it';
+  const isPt = edition === 'es_pt';
   const curriculumDayFocus = {
     1: { 
-      focus: 'Génesis & Origen de los Casos', 
-      desc: 'Comprende la lógica profunda de Nominativ, Akkusativ y Dativ y el porqué de las declinaciones.', 
+      focus: isIt
+        ? 'Passato Prossimo: Essere vs. Avere'
+        : isPt
+          ? 'Fonética Brasileña, Você & A Gente'
+          : 'Génesis & Origen de los Casos', 
+      desc: isIt
+        ? 'Domina cuándo usar essere o avere y la concordancia del participio (-o/-a/-i/-e) frente al español.'
+        : isPt
+          ? 'Siente las nasales (ão), la palatalización (tchi/dji) y la conjugación viva de 3 formas en Brasil.'
+          : 'Comprende la lógica profunda de Nominativ, Akkusativ y Dativ y el porqué de las declinaciones.', 
       tab: 'grammar', 
       icon: BookOpen,
       badge: 'Génesis Teórico 📖',
       actionLabel: 'Ver Dossier Teórico →'
     },
     2: { 
-      focus: 'Uso del Acusativo: Compras & Alimentos', 
-      desc: 'Domina el cambio morfológico der → den y ein → einen en compras cotidianas de alimentos.', 
+      focus: isIt
+        ? 'Las Partículas CI, NE & "Ce l\'ho!"'
+        : isPt
+          ? 'Contracciones Totales (No, Na, Pelo, Pro)'
+          : 'Uso del Acusativo: Compras & Alimentos', 
+      desc: isIt
+        ? 'Incorpora las dos partículas que separan el itañol del italiano auténtico en cantidades y lugares.'
+        : isPt
+          ? 'Automatiza las fusiones obligatorias de em, de, por y a con artículos y el régimen de gostar DE.'
+          : 'Domina el cambio morfológico der → den y ein → einen en compras cotidianas de alimentos.', 
       tab: 'grammar', 
       icon: Target,
       badge: 'Misión Estrella ⭐',
       actionLabel: 'Completar Ejercicios →'
     },
     3: { 
-      focus: edition === 'de_es' ? 'Sprachtandem & Alltag auf Spanisch' : edition === 'en_de' ? 'Café & Sprachtandem in Berlin' : 'Café & Tandem en Berlín', 
-      desc: edition === 'de_es'
-        ? 'Übe natürliche Gespräche im Café und verwende Schlüsselobjekte im interaktiven Tandem-Simulator.'
-        : edition === 'en_de'
-          ? 'Practice natural social conversations, order coffee, and use situational items in Café & Tandem.'
-          : 'Practica conversaciones amigables, pide un café y utiliza objetos situacionales en Café & Tandem.', 
+      focus: isIt
+        ? 'Café & Tandem en Trastevere y Navigli'
+        : isPt
+          ? 'Agua de Coco en Ipanema & Café en SP'
+          : edition === 'de_es'
+            ? 'Sprachtandem & Alltag auf Spanisch'
+            : edition === 'en_de'
+              ? 'Café & Sprachtandem in Berlin'
+              : 'Café & Tandem en Berlín', 
+      desc: isIt
+        ? 'Conversa con Giulia en Roma o Sofia en Milán evitando falsos amigos y haciendo bella figura.'
+        : isPt
+          ? 'Conversa al atardecer en Río con Camila o en Vila Madalena con Beatriz usando respuestas eco.'
+          : edition === 'de_es'
+            ? 'Übe natürliche Gespräche im Café und verwende Schlüsselobjekte im interaktiven Tandem-Simulator.'
+            : edition === 'en_de'
+              ? 'Practice natural social conversations, order coffee, and use situational items in Café & Tandem.'
+              : 'Practica conversaciones amigables, pide un café y utiliza objetos situacionales en Café & Tandem.', 
       tab: 'dating', 
       icon: Heart,
       badge: 'Café & Tandem ☕',
@@ -100,31 +130,51 @@ export default function DailyCheckInPanel({
     },
     4: { 
       focus: 'Falsos Amigos & Cazafantasmas 👻', 
-      desc: 'Distingue trampas anglosajonas de cognados reales del español con tu lengua materna.', 
+      desc: isIt
+        ? 'Desactiva trampas hispano-italianas críticas (il burro, salire, caldo, officina, l\'aceto).'
+        : isPt
+          ? 'Desactiva trampas hispano-brasileñas críticas (esquisito, copo/vaso, propina, borracha, acordar).'
+          : 'Distingue trampas anglosajonas de cognados reales del español con tu lengua materna.', 
       tab: 'cognates', 
       icon: Sparkles,
       badge: 'Filología & Oído 👻',
       actionLabel: 'Cazar Fantasmas →'
     },
     5: { 
-      focus: 'Sintaxis & Subordinadas con "weil"', 
-      desc: 'Aprende la regla de la catapulta oracional: "weil" envía el verbo conjugado al final de la frase.', 
+      focus: isIt
+        ? 'Sintaxis: Congiuntivo & Laboratorio Anti-Itañol'
+        : isPt
+          ? 'Futuro do Subjuntivo & Infinitivo Pessoal'
+          : 'Sintaxis & Subordinadas con "weil"', 
+      desc: isIt
+        ? 'Domina por qué "credo che sia" va en congiuntivo pero "quando arriverai" va en futuro.'
+        : isPt
+          ? 'Entrena "quando você vier / se eu tiver" y el infinitivo conjugado ("para nós fazermos").'
+          : 'Aprende la regla de la catapulta oracional: "weil" envía el verbo conjugado al final de la frase.', 
       tab: 'sentences', 
       icon: Compass,
       badge: 'Sintaxis Avanzada 🧱',
       actionLabel: 'Construir Frases →'
     },
     6: { 
-      focus: 'Ludificación Visual 8×8: Der • Die • Das', 
-      desc: 'Asocia pictogramas en la matriz de píxeles para agilizar la retención de géneros sin listas planas.', 
+      focus: isIt
+        ? 'Ludificación Visual 8×8: Il • Lo • La'
+        : isPt
+          ? 'Ludificación Visual 8×8: Heterogenéricos O • A'
+          : 'Ludificación Visual 8×8: Der • Die • Das', 
+      desc: 'Asocia pictogramas en la matriz de píxeles para fijar géneros invertidos sin listas planas.', 
       tab: 'pixel', 
       icon: Zap,
       badge: 'Visual 8×8 🎨',
       actionLabel: 'Jugar Matriz 8×8 →'
     },
     7: { 
-      focus: 'Auditoría & Checkpoint A2.1', 
-      desc: 'Comprueba tu retención semanal con la batería diagnóstica de reactivos de nivel A2.', 
+      focus: isIt
+        ? 'Auditoría & Test Anti-Itañol (A1–B2)'
+        : isPt
+          ? 'Auditoría & Test Anti-Portuñol (A1–B2)'
+          : 'Auditoría & Checkpoint A2.1', 
+      desc: 'Comprueba tu dominio contrastivo semanal con la batería diagnóstica de reactivos.', 
       tab: 'test', 
       icon: Trophy,
       badge: 'Checkpoint Semanal 🏆',
@@ -132,49 +182,51 @@ export default function DailyCheckInPanel({
     },
   };
 
-  // Misión 3: Práctica Complementaria Dinámica (Garantiza que Misión 1, 2 y 3 nunca sean iguales)
+  // Misión 3: Práctica Complementaria Dinámica
+  const articleQuestTitle = isIt ? 'Il • Lo • La' : isPt ? 'Heterogenéricos O • A' : 'Der • Die • Das';
+  const musicQuestTitle = isIt ? 'Indie Italiano' : isPt ? 'MPB & Indie Brasileño' : 'Indie Lyrics Alemán';
   const complementaryQuestSchedule = {
     1: {
-      title: 'Entrenamiento de Artículos: Der • Die • Das',
-      desc: 'Fija el género gramatical y comprueba si cada sustantivo es der, die o das con el dado interactivo.',
+      title: `Entrenamiento de Reflejos: ${articleQuestTitle}`,
+      desc: 'Fija el artículo y vence las inversiones de género respecto al español en segundos.',
       tab: 'articles',
-      buttonLabel: 'Ir a Der • Die • Das →'
+      buttonLabel: `Ir a ${articleQuestTitle} →`
     },
     2: {
-      title: 'Estructura & Sintaxis: Objeto Directo',
-      desc: 'Construye al menos 1 oración colocando el objeto directo acusativo en su posición correcta.',
+      title: 'Estructura & Sintaxis Oracional',
+      desc: 'Construye al menos 1 oración colocando pronombres, verbos y preposiciones en su lugar exacto.',
       tab: 'sentences',
       buttonLabel: 'Ir a Sintaxis →'
     },
     3: {
-      title: 'Oído & Ritmo: Indie Lyrics Alemán',
-      desc: 'Escucha una canción indie real (AnnenMayKantereit / Wir sind Helden) y descubre su gramática.',
+      title: `Oído & Ritmo: ${musicQuestTitle}`,
+      desc: 'Escucha una canción real y analiza verso a verso su gramática y expresiones cotidianas.',
       tab: 'karaoke',
-      buttonLabel: 'Ir a Indie Lyrics →'
+      buttonLabel: `Ir a ${musicQuestTitle} →`
     },
     4: {
-      title: 'Estructura & Sintaxis: Regla V2 del Verbo',
-      desc: 'Entrena la regla de oro del alemán: el verbo conjugado siempre ocupa la segunda posición.',
+      title: isIt ? 'Laboratorio Anti-Itañol' : isPt ? 'Laboratorio Anti-Portuñol' : 'Estructura & Sintaxis: Regla V2',
+      desc: 'Detecta interferencias del español y reconstruye la oración con sintaxis 100% nativa.',
       tab: 'sentences',
       buttonLabel: 'Ir a Sintaxis →'
     },
     5: {
-      title: 'Gramática Práctica: Casos en Contexto',
-      desc: 'Resuelve un ejercicio de casos (Akkusativ / Dativ) en el entrenador de gramática para afianzar conceptos.',
+      title: 'Gramática Práctica en Contexto',
+      desc: 'Resuelve un ejercicio contrastivo en el entrenador de gramática para consolidar la regla.',
       tab: 'grammar',
       buttonLabel: 'Ir a Gramática →'
     },
     6: {
-      title: 'Situaciones Cotidianas: Diálogos A2',
-      desc: 'Lee y practica un diálogo realista en Berlín con transcripción fonética y pronunciación natural.',
+      title: 'Situaciones Cotidianas & Diálogos',
+      desc: 'Lee y escucha un diálogo realista con voz IA y notas culturales auténticas.',
       tab: 'dialogues',
       buttonLabel: 'Ir a Diálogos →'
     },
     7: {
-      title: 'Cultura & Poesía: Indie Lyrics Alemán',
-      desc: 'Cierra tu ciclo semanal analizando las letras completas de una canción del indie alemán.',
+      title: `Cultura & Cancionero: ${musicQuestTitle}`,
+      desc: 'Cierra tu ciclo semanal analizando las letras completas de una canción icónica.',
       tab: 'karaoke',
-      buttonLabel: 'Ir a Indie Lyrics →'
+      buttonLabel: `Ir a ${musicQuestTitle} →`
     }
   };
 
@@ -782,22 +834,38 @@ export default function DailyCheckInPanel({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-100">
           <div>
             <span className="text-xs font-mono font-bold text-stone-400 uppercase tracking-widest">
-              {edition === 'de_es'
-                ? 'Strukturelle Säulen • Die 4 Säulen des Spanischen (für Deutsche)'
-                : edition === 'en_de'
-                  ? 'Grammatische Säulen • The 4 Structural Pillars of German'
-                  : 'Grammatische Säulen • Los 4 Pilares Estructurales'}
+              {edition === 'es_it'
+                ? 'Pilastri Strutturali • Los 4 Pilares Contrastivos del Italiano'
+                : edition === 'es_pt'
+                  ? 'Pilares Estruturais • Los 4 Pilares del Portugués Brasileño'
+                  : edition === 'de_es'
+                    ? 'Strukturelle Säulen • Die 4 Säulen des Spanischen (für Deutsche)'
+                    : edition === 'en_de'
+                      ? 'Grammatische Säulen • The 4 Structural Pillars of German'
+                      : 'Grammatische Säulen • Los 4 Pilares Estructurales'}
             </span>
             <h3 className="text-xl font-serif font-bold text-stone-900 mt-0.5">
-              {edition === 'de_es'
-                ? 'Kontrastive Kernphänomene des Spanischen'
-                : edition === 'en_de'
-                  ? 'Core Contrastive Pillars in the Platform'
-                  : 'Pilares Lingüísticos Fundamentales en la App'}
+              {edition === 'es_it'
+                ? 'Asimetrías Clave ES ➔ IT (Cero Itañol)'
+                : edition === 'es_pt'
+                  ? 'Asimetrías Clave ES ➔ PT-BR (Cero Portuñol)'
+                  : edition === 'de_es'
+                    ? 'Kontrastive Kernphänomene des Spanischen'
+                    : edition === 'en_de'
+                      ? 'Core Contrastive Pillars in the Platform'
+                      : 'Pilares Lingüísticos Fundamentales en la App'}
             </h3>
           </div>
           <span className="text-xs font-mono px-3 py-1 rounded-full bg-stone-100 text-stone-700 font-semibold border border-stone-200 self-start sm:self-auto">
-            {edition === 'de_es' ? '100% Kontrastiv DE➔ES' : edition === 'en_de' ? '100% Contrastive EN➔DE' : '100% Integrados & Activos'}
+            {edition === 'es_it'
+              ? '100% Contrastivo ES➔IT'
+              : edition === 'es_pt'
+                ? '100% Contrastivo ES➔PT-BR'
+                : edition === 'de_es'
+                  ? '100% Kontrastiv DE➔ES'
+                  : edition === 'en_de'
+                    ? '100% Contrastive EN➔DE'
+                    : '100% Integrados & Activos'}
           </span>
         </div>
 

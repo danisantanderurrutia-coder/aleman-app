@@ -86,21 +86,21 @@ export default function AppGuideModal({ isOpen, onClose, setActiveTab }) {
 
         {/* Header */}
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-xl bg-stone-900 text-white flex items-center justify-center font-serif font-bold text-lg">
-            D
+          <div className="w-10 h-10 rounded-xl bg-stone-900 text-white flex items-center justify-center font-serif font-bold text-sm">
+            SJ
           </div>
           <div>
             <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-stone-500">
-              Guía Oficial de la Plataforma
+              Guía Oficial • Suite Multilingüe Caballero Jaguar
             </span>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
-              Cómo Funciona DeutschMeister A2
+              Alemán 🇩🇪 • Italiano 🇮🇹 • Portugués 🇧🇷
             </h2>
           </div>
         </div>
 
         <p className="text-stone-600 text-sm leading-relaxed mb-6 font-sans">
-          Bienvenido al <em>Institut für deutsche Sprache</em>. Esta aplicación fue diseñada específicamente para hispanohablantes en nivel A2 que buscan una metodología rigurosa, didáctica y estimulante sin la frialdad de las apps genéricas.
+          Plataforma de filología contrastiva diseñada para hispanohablantes: cambia en cualquier momento entre <strong>Alemán (DeutschMeister)</strong>, <strong>Italiano (ItalianoMaestro)</strong> y <strong>Portugués Brasileño (PortuguêsMestre)</strong> desde el selector superior. Tu racha, XP, calendario y tarjetas memorizadas se guardan de forma <strong>100% independiente</strong> en cada idioma.
         </p>
 
         {/* Suggested 15-Minute Daily Routine */}

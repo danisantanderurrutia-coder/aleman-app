@@ -4,6 +4,8 @@ const EDITION_STORAGE_KEY = 'linguistic_platform_active_edition';
 
 export const EDITION_STORAGE_KEYS = {
   es_de: 'deutschmeister_a2_progress', // Preserva el 100% del progreso actual en ES ➔ DE
+  es_it: 'italianomaestro_es_it_progress', // Progreso independiente ES ➔ IT
+  es_pt: 'portuguesmestre_es_pt_progress', // Progreso independiente ES ➔ PT-BR
   de_es: 'spanischmeister_de_es_progress',
   en_de: 'deutschmeister_en_de_progress',
 };

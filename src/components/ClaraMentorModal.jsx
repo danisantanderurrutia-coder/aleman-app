@@ -5,14 +5,41 @@ import {
 } from 'lucide-react';
 import { speechService } from '../utils/speech';
 
-export default function ClaraMentorModal({ isOpen, onClose, progress, setActiveTab }) {
+export default function ClaraMentorModal({ isOpen, onClose, progress, setActiveTab, edition = 'es_de' }) {
   const [activeTab, setActiveTabLocal] = useState('why'); // 'why', 'macro', 'review', 'secret'
   const currentDay = progress.curriculumDay || 1;
 
   if (!isOpen) return null;
 
+  const mentorMeta = edition === 'es_it'
+    ? {
+        name: 'Giulia',
+        city: 'Trastevere, Roma',
+        avatar: '/characters/lena_cafe.jpg',
+        title: 'El Cuaderno Pedagógico de Giulia',
+        greeting: 'Ciao! Sono Giulia da Roma! Benvenuto nel mio quaderno: impariamo l\'italiano vero, senza cadere nell\'itañol!',
+        lang: 'it',
+      }
+    : edition === 'es_pt'
+      ? {
+          name: 'Camila',
+          city: 'Ipanema, Rio de Janeiro',
+          avatar: '/characters/hamburg_summer_date.jpg',
+          title: 'El Cuaderno Pedagógico de Camila',
+          greeting: 'Oi! Eu sou a Camila do Rio! Bem-vindo ao meu caderno: vamos destravar seu português brasileiro sem portunhol!',
+          lang: 'pt',
+        }
+      : {
+          name: 'Clara',
+          city: 'Kreuzberg, Berlin',
+          avatar: '/characters/clara_tandem.jpg',
+          title: 'El Cuaderno Pedagógico de Clara',
+          greeting: 'Hallo! Ich bin Clara aus Berlin Kreuzberg. Willkommen in meinem Notizbuch! Lass uns Deutsch mit System und Freude lernen.',
+          lang: 'de',
+        };
+
   const handleClaraGreeting = () => {
-    speechService.speak('Hallo! Ich bin Clara aus Berlin Kreuzberg. Willkommen in meinem Notizbuch! Lass uns Deutsch mit System und Freude lernen.');
+    speechService.speak(mentorMeta.greeting, null, mentorMeta.lang);
   };
 
   return (
@@ -22,12 +49,12 @@ export default function ClaraMentorModal({ isOpen, onClose, progress, setActiveT
         {/* Modal Header */}
         <div className="p-6 sm:p-8 bg-stone-900 text-white relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            {/* Clara's Illustrated Avatar */}
+            {/* Illustrated Avatar */}
             <div className="relative shrink-0">
               <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-amber-400 shadow-md bg-stone-800">
                 <img 
-                  src="/characters/clara_tandem.jpg" 
-                  alt="Clara - Kreuzberg Tandem" 
+                  src={`${import.meta.env.BASE_URL}${mentorMeta.avatar.replace(/^\//, '')}`} 
+                  alt={mentorMeta.name} 
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     e.target.onerror = null;
@@ -45,14 +72,14 @@ export default function ClaraMentorModal({ isOpen, onClose, progress, setActiveT
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 uppercase tracking-widest">
                   Mentora Académica & Tandem
                 </span>
-                <span className="text-xs text-stone-400 font-mono">Kreuzberg, Berlin</span>
+                <span className="text-xs text-stone-400 font-mono">{mentorMeta.city}</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-serif font-bold text-white flex items-center gap-2">
-                El Cuaderno Pedagógico de Clara
+                {mentorMeta.title}
                 <button
                   onClick={handleClaraGreeting}
                   className="p-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-400 cursor-pointer border border-stone-700 transition-colors"
-                  title="Escuchar saludo de Clara con voz natural IA"
+                  title="Escuchar saludo con voz natural IA"
                 >
                   <Volume2 className="w-4 h-4" />
                 </button>

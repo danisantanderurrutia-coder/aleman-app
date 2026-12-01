@@ -162,7 +162,15 @@ export default function SentenceTrainer({
           }`}
         >
           <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-          <span>{edition === 'de_es' ? '🪐 Subjuntivo & Satzbau' : '🪐 Entendiendo a Yoda (Yoda-Deutsch)'}</span>
+          <span>
+            {edition === 'es_it'
+              ? '🌀 Laboratorio Anti-Itañol'
+              : edition === 'es_pt'
+                ? '🌀 Laboratorio Anti-Portuñol'
+                : edition === 'de_es'
+                  ? '🪐 Subjuntivo & Satzbau'
+                  : '🪐 Entendiendo a Yoda (Yoda-Deutsch)'}
+          </span>
         </button>
       </div>
 

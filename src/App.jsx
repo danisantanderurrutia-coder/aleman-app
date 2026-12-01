@@ -53,6 +53,19 @@ export default function App() {
     setProgress(getProgress(currentEd));
   }, []);
 
+  useEffect(() => {
+    const titles = {
+      es_de: 'DeutschMeister • Alemán A2–B2',
+      es_it: 'ItalianoMaestro • Italiano Contrastivo A1–B2',
+      es_pt: 'PortuguêsMestre • Portugués Brasileño A1–B2',
+      de_es: 'SpanischMeister • Spanisch A2–B2',
+      en_de: 'DeutschMeister • German A2–B2',
+    };
+    if (typeof document !== 'undefined') {
+      document.title = titles[edition] || titles.es_de;
+    }
+  }, [edition]);
+
   const handleEditionChange = (newEdition) => {
     setActiveEdition(newEdition);
     setEdition(newEdition);
@@ -255,7 +268,12 @@ export default function App() {
           />
         )}
         {activeTab === 'pixel' && (
-          <PixelGame progress={progress} setProgress={setProgress} />
+          <PixelGame 
+            progress={progress} 
+            setProgress={setProgress}
+            edition={edition}
+            puzzlesData={editionData.pixelPuzzles}
+          />
         )}
         {activeTab === 'test' && (
           <SelfTest 
@@ -287,6 +305,7 @@ export default function App() {
         isOpen={isGuideOpen}
         onClose={() => setIsGuideOpen(false)}
         setActiveTab={setActiveTab}
+        edition={edition}
       />
 
       {/* Progress Calendar Modal triggered by 📅 Button */}
@@ -302,12 +321,13 @@ export default function App() {
         initialDate={calendarInitialDate}
       />
 
-      {/* Clara Mentor Notebook Modal */}
+      {/* Clara / Giulia / Camila Mentor Notebook Modal */}
       <ClaraMentorModal
         isOpen={isClaraMentorOpen}
         onClose={() => setIsClaraMentorOpen(false)}
         progress={progress}
         setActiveTab={setActiveTab}
+        edition={edition}
       />
 
       {/* Colophon */}
@@ -315,19 +335,38 @@ export default function App() {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="font-serif font-bold text-stone-800">
-              {edition === 'de_es' ? 'SpanischMeister' : 'DeutschMeister'}
+              {edition === 'es_it'
+                ? 'ItalianoMaestro'
+                : edition === 'es_pt'
+                  ? 'PortuguêsMestre'
+                  : edition === 'de_es'
+                    ? 'SpanischMeister'
+                    : 'DeutschMeister'}
             </span>
             <span className="text-stone-300">•</span>
             <span>
-              {edition === 'de_es'
-                ? 'Gemeinsamer europäischer Referenzrahmen für Sprachen (GeR / MCER A2–B2)'
-                : 'Gemeinsamer europäischer Referenzrahmen für Sprachen (GeR / MCER A2-B2)'}
+              {edition === 'es_it'
+                ? 'Marco Común Europeo (MCER A1–B2 Contrastivo • Italiano)'
+                : edition === 'es_pt'
+                  ? 'Marco Común Europeo (MCER A1–B2 Contrastivo • Portugués Brasileño)'
+                  : edition === 'de_es'
+                    ? 'Gemeinsamer europäischer Referenzrahmen für Sprachen (GeR / MCER A2–B2)'
+                    : 'Marco Común Europeo de Referencia (GeR / MCER A2–B2 • Alemán)'}
             </span>
           </div>
           <div className="flex items-center gap-4 text-stone-400 font-mono text-[11px]">
-            <span>13 Módulos Didácticos Integrados</span>
+            <span>Suite Multilingüe Caballero Jaguar</span>
             <span>•</span>
-            <span>Fonética Web Speech {edition === 'de_es' ? 'es-ES' : 'de-DE'}</span>
+            <span>
+              Fonética IA{' '}
+              {edition === 'es_it'
+                ? 'it-IT'
+                : edition === 'es_pt'
+                  ? 'pt-BR'
+                  : edition === 'de_es'
+                    ? 'es-ES'
+                    : 'de-DE'}
+            </span>
           </div>
         </div>
       </footer>

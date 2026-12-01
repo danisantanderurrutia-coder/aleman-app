@@ -10,7 +10,7 @@ import {
 
 export default function CognatesTrainer({ cognatesData: cognatesDataProp, edition = 'es_de' }) {
   const activeData = cognatesDataProp || cognatesData;
-  const isContrastiveEdition = edition === 'de_es' || edition === 'en_de';
+  const isContrastiveEdition = edition === 'de_es' || edition === 'en_de' || edition === 'es_it' || edition === 'es_pt';
 
   const [activeSubTab, setActiveSubTab] = useState('false_friends'); // 'false_friends' | 'spanish_allies' | 'phonetic_en' | 'latin_es' | 'universal' | 'quiz' | 'bridges' | 'cognates'
   const [searchQuery, setSearchQuery] = useState('');
@@ -138,13 +138,29 @@ export default function CognatesTrainer({ cognatesData: cognatesDataProp, editio
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-1 text-stone-500 text-xs font-mono tracking-widest uppercase">
           <Bookmark className="w-3.5 h-3.5 text-stone-700" />
-          <span>Linguistisches Lexikon • El Puente de 1.000 Palabras</span>
+          <span>
+            {edition === 'es_it'
+              ? 'Lessico Contrastivo • Anti-Itañol & Leyes Etimológicas'
+              : edition === 'es_pt'
+                ? 'Léxico Contrastivo • Anti-Portuñol & Espejos Morfológicos'
+                : 'Linguistisches Lexikon • El Puente de 1.000 Palabras'}
+          </span>
         </div>
         <h2 className="text-3xl font-serif font-bold text-stone-900">
-          Puentes Reales y Falsos Amigos (Español & Inglés)
+          {edition === 'es_it'
+            ? 'Falsos Amigos Hispano-Italianos & Leyes de Conversión'
+            : edition === 'es_pt'
+              ? 'Falsos Amigos Hispano-Brasileños & Espejos Léxicos'
+              : edition === 'de_es'
+                ? 'Falsche Freunde & Wortbildungsbrücken'
+                : 'Puentes Reales y Falsos Amigos (Español & Inglés)'}
         </h2>
         <p className="text-xs text-stone-600 mt-1 max-w-2xl leading-relaxed">
-          Ya conoces más del 40% del vocabulario alemán. El inglés te regala las raíces germánicas cotidianas mediante leyes de mutación fonética (<code className="font-mono bg-stone-100 px-1 py-0.5 rounded">T → SS</code>, <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">P → PF</code>, <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">K → CH</code>); y el español te regala miles de términos cultos a través de 8 fórmulas morfológicas mágicas (<code className="font-mono bg-stone-100 px-1 py-0.5 rounded">-tion</code>, <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">-tät</code>, <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">-ieren</code>).
+          {edition === 'es_it'
+            ? 'Compartes el 82% del léxico con el italiano, pero ahí mismo se esconden trampas letales (il burro = mantequilla, salire = subir, caldo = caliente, l\'aceto = vinagre) y leyes fonéticas sistemáticas (PL/CL/FL ➔ PI/CHI/FI).'
+            : edition === 'es_pt'
+              ? 'Compartes casi el 89% del vocabulario escrito con el portugués brasileño: desactiva las trampas del portuñol (esquisito = raro, copo = vaso, propina = soborno, acordar = despertar) y multiplica tu léxico con las reglas -ção, LH/NH y CH.'
+              : 'Ya conoces más del 40% del vocabulario alemán mediante leyes de mutación fonética con el inglés y 8 fórmulas morfológicas directas desde el español.'}
         </p>
 
         {/* Main Subtabs */}
@@ -160,7 +176,9 @@ export default function CognatesTrainer({ cognatesData: cognatesDataProp, editio
                 }`}
               >
                 <Ghost className="w-4 h-4 text-amber-400" />
-                <span>{edition === 'de_es' ? 'Falsche Freunde' : 'False Friends'} ({rawFalseFriends.length})</span>
+                <span>
+                  {edition === 'de_es' ? 'Falsche Freunde' : edition === 'en_de' ? 'False Friends' : 'Falsos Amigos'} ({rawFalseFriends.length})
+                </span>
               </button>
 
               <button
@@ -172,7 +190,13 @@ export default function CognatesTrainer({ cognatesData: cognatesDataProp, editio
                 }`}
               >
                 <Globe className="w-4 h-4 text-blue-500" />
-                <span>{edition === 'de_es' ? 'Brücken & Gesetzmäßigkeiten' : 'Germanic Bridges & Rules'} ({bridgesList.length})</span>
+                <span>
+                  {edition === 'de_es'
+                    ? 'Brücken & Gesetzmäßigkeiten'
+                    : edition === 'en_de'
+                      ? 'Germanic Bridges & Rules'
+                      : 'Puentes & Leyes Fonéticas'} ({bridgesList.length})
+                </span>
               </button>
 
               <button
@@ -184,7 +208,13 @@ export default function CognatesTrainer({ cognatesData: cognatesDataProp, editio
                 }`}
               >
                 <Layers className="w-4 h-4 text-purple-600" />
-                <span>{edition === 'de_es' ? 'Echte Kognaten & Wortpaare' : 'True Cognates'} ({cognatesList.length})</span>
+                <span>
+                  {edition === 'de_es'
+                    ? 'Echte Kognaten & Wortpaare'
+                    : edition === 'en_de'
+                      ? 'True Cognates'
+                      : 'Cognados Reales'} ({cognatesList.length})
+                </span>
               </button>
 
               <button
@@ -196,7 +226,7 @@ export default function CognatesTrainer({ cognatesData: cognatesDataProp, editio
                 }`}
               >
                 <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>Quiz ({quizItems.length})</span>
+                <span>Quiz Cazafantasmas ({quizItems.length})</span>
               </button>
             </>
           ) : (
@@ -688,10 +718,18 @@ export default function CognatesTrainer({ cognatesData: cognatesDataProp, editio
           <div className="p-6 rounded-2xl bg-blue-50/80 border border-blue-200 text-xs text-blue-950 flex items-start gap-3">
             <Globe className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
             <div className="leading-relaxed">
-              <strong>{edition === 'de_es' ? 'Brücken- und Wortbildungsregeln:' : 'Linguistic Conversion Rules:'}</strong>{' '}
+              <strong>
+                {edition === 'de_es'
+                  ? 'Brücken- und Wortbildungsregeln:'
+                  : edition === 'en_de'
+                    ? 'Linguistic Conversion Rules:'
+                    : 'Reglas de Conversión Etimológica y Fonética:'}
+              </strong>{' '}
               {edition === 'de_es'
                 ? 'Systematische morphologische Korrespondenzen zwischen dem Deutschen und dem Spanischen.'
-                : 'Systematic phonetic and morphological correspondences between English and German.'}
+                : edition === 'en_de'
+                  ? 'Systematic phonetic and morphological correspondences between English and German.'
+                  : 'Patrones sistemáticos de transformación entre el español y la lengua meta que te desbloquean miles de palabras al instante.'}
             </div>
           </div>
 

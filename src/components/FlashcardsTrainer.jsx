@@ -81,8 +81,27 @@ export default function FlashcardsTrainer({ progress, setProgress, vocabData, ca
         return { text: 'die • Femininum', bg: 'bg-rose-50 text-rose-900 border-rose-200' };
       case 'das':
         return { text: 'das • Neutrum', bg: 'bg-emerald-50 text-emerald-900 border-emerald-200' };
+      case 'il':
+      case 'i':
+        return { text: `${article} • Maschile`, bg: 'bg-blue-50 text-blue-900 border-blue-200' };
+      case 'lo':
+      case 'gli':
+        return { text: `${article} • Maschile (lo/gli)`, bg: 'bg-emerald-50 text-emerald-900 border-emerald-200' };
+      case 'la':
+      case 'le':
+        return { text: `${article} • Femminile`, bg: 'bg-rose-50 text-rose-900 border-rose-200' };
+      case "l'":
+        return { text: "l' • Elisión ante vocal", bg: 'bg-amber-50 text-amber-900 border-amber-200' };
+      case 'o':
+      case 'os':
+        return { text: `${article} • Masculino PT`, bg: 'bg-blue-50 text-blue-900 border-blue-200' };
+      case 'a':
+      case 'as':
+        return { text: `${article} • Feminino PT`, bg: 'bg-emerald-50 text-emerald-900 border-emerald-200' };
+      case 'el':
+        return { text: 'el • Maskulinum ES', bg: 'bg-blue-50 text-blue-900 border-blue-200' };
       default:
-        return { text: 'Wortschatz', bg: 'bg-stone-100 text-stone-700 border-stone-300' };
+        return { text: article || 'Léxico', bg: 'bg-stone-100 text-stone-700 border-stone-300' };
     }
   };
 
@@ -96,10 +115,16 @@ export default function FlashcardsTrainer({ progress, setProgress, vocabData, ca
           <div>
             <div className="flex items-center gap-2 mb-1 text-stone-500 text-xs font-mono tracking-widest uppercase">
               <Bookmark className="w-3.5 h-3.5 text-stone-700" />
-              <span>Kartothek-System • Repetición Espaciada</span>
+              <span>SRS System • Repetición Espaciada con Voz IA</span>
             </div>
             <h2 className="text-3xl font-serif font-bold text-stone-900">
-              Léxico y Fichas A2
+              {edition === 'es_it'
+                ? 'Léxico y Fichas de Italiano Vivo'
+                : edition === 'es_pt'
+                  ? 'Léxico y Fichas de Portugués Brasileño'
+                  : edition === 'de_es'
+                    ? 'Spanischer Wortschatz (SRS)'
+                    : 'Léxico y Fichas A2'}
             </h2>
           </div>
 

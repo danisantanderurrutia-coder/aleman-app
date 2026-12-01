@@ -128,13 +128,33 @@ export default function GrammarTrainer({
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-2 text-stone-500 text-xs font-mono tracking-widest uppercase">
           <Bookmark className="w-3.5 h-3.5 text-stone-700" />
-          <span>Grammatische Grundlagen • Método Didáctico Progresivo en 4 Fases</span>
+          <span>
+            {edition === 'es_it'
+              ? 'Filologia Contrastiva • Método Didáctico en 4 Fases (ES ➔ IT)'
+              : edition === 'es_pt'
+                ? 'Filologia Luso-Brasileira • Método Didáctico en 4 Fases (ES ➔ PT-BR)'
+                : edition === 'de_es'
+                  ? 'Kontrastive Grammatik • 4-Phasen-Methode (DE ➔ ES)'
+                  : 'Grammatische Grundlagen • Método Didáctico Progresivo en 4 Fases'}
+          </span>
         </div>
         <h2 className="text-3xl font-serif font-bold text-stone-900 tracking-tight">
-          Tratado de Gramática Alemana A2
+          {edition === 'es_it'
+            ? 'Tratado Contrastivo de Gramática Italiana (A1–B2)'
+            : edition === 'es_pt'
+              ? 'Tratado Contrastivo de Portugués Brasileño (A1–B2)'
+              : edition === 'de_es'
+                ? 'Spanische Kontrastivgrammatik (A2–B2)'
+                : 'Tratado de Gramática Alemana A2'}
         </h2>
         <p className="text-stone-600 text-sm mt-2 max-w-2xl leading-relaxed">
-          Comprende el origen y la función de los casos antes de ser evaluado. Tablas completas, matriz visual 8×8 y oraciones en rayos X.
+          {edition === 'es_it'
+            ? 'Ataca directamente las asimetrías entre español e italiano: essere vs. avere, partículas ci/ne, preposiciones articuladas y el congiuntivo de opinión.'
+            : edition === 'es_pt'
+              ? 'Domina lo que separa el español del portugués brasileño real: fonética abierta, contracciones, futuro do subjuntivo, infinitivo pessoal y heterogenéricos.'
+              : edition === 'de_es'
+                ? 'Verstehe die Logik hinter Ser/Estar/Hay, Indefinido/Imperfecto und dem Subjuntivo im direkten Vergleich zum Deutschen.'
+                : 'Comprende el origen y la función de los casos antes de ser evaluado. Tablas completas, matriz visual 8×8 y oraciones en rayos X.'}
         </p>
 
         {/* Horizontal Topic Selector Bar */}
@@ -221,7 +241,7 @@ export default function GrammarTrainer({
             }`}
           >
             <Table className="w-3.5 h-3.5" />
-            <span>2. Tablas & Matriz 8×8</span>
+            <span>{edition === 'es_de' || edition === 'en_de' ? '2. Tablas & Matriz 8×8' : '2. Tablas Contrastivas'}</span>
           </button>
 
           <button
@@ -528,8 +548,85 @@ export default function GrammarTrainer({
             </div>
           )}
 
-          {/* Integrated 8x8 Visual Grid Component */}
-          <DeclensionMatrix8x8 mode={topic.id === 'wechselpraepositionen' ? 'spatial' : 'cases'} />
+          {/* Contrastive Custom Table (for Romance / Contrastive Editions) */}
+          {topic.customTable && (
+            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-2xs">
+              <div className="pb-4 border-b border-stone-100 mb-6">
+                <h3 className="text-lg font-serif font-bold text-stone-900">
+                  {topic.customTable.title}
+                </h3>
+                {topic.customTable.subtitle && (
+                  <p className="text-stone-500 text-xs mt-0.5">
+                    {topic.customTable.subtitle}
+                  </p>
+                )}
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-stone-200 text-stone-500 font-mono uppercase text-xs">
+                      {(topic.customTable.headers || []).map((h, hIdx) => (
+                        <th key={hIdx} className="py-3 px-4">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {(topic.customTable.rows || []).map((row, rIdx) => (
+                      <tr key={rIdx} className="hover:bg-stone-50/60 transition-colors">
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={cIdx}
+                            className={`py-3.5 px-4 ${
+                              cIdx === 0
+                                ? 'font-mono font-bold text-stone-900'
+                                : cIdx === row.length - 1
+                                  ? 'text-amber-900 font-sans text-xs'
+                                  : 'font-mono text-stone-800'
+                            }`}
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Fallback Rules Summary when neither tables nor customTable exist */}
+          {!topic.tables && !topic.customTable && topic.rules && (
+            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-2xs space-y-5">
+              {topic.rules.map((r, rIdx) => (
+                <div key={rIdx} className="space-y-3">
+                  <h4 className="font-serif font-bold text-base text-stone-900">{r.subtitle}</h4>
+                  <p className="text-xs text-stone-600">{r.explanation}</p>
+                  <div className="space-y-2">
+                    {(r.examples || []).map((ex, eIdx) => (
+                      <div key={eIdx} className="p-3 rounded-xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3">
+                        <div>
+                          <div className="font-serif font-bold text-sm text-stone-900">{ex.de}</div>
+                          <div className="text-xs text-stone-500 italic">{ex.es}</div>
+                        </div>
+                        <button
+                          onClick={() => speechService.speak(ex.de)}
+                          className="p-2 rounded-lg bg-white border border-stone-200 text-stone-600 hover:bg-stone-100 cursor-pointer"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Integrated 8x8 Visual Grid Component (German Case System Only) */}
+          {(edition === 'es_de' || edition === 'en_de') && (
+            <DeclensionMatrix8x8 mode={topic.id === 'wechselpraepositionen' ? 'spatial' : 'cases'} />
+          )}
 
           <div className="flex justify-between items-center pt-2">
             <button
@@ -636,9 +733,11 @@ export default function GrammarTrainer({
                 <h3 className="text-xl sm:text-2xl font-serif font-bold text-stone-900 leading-snug">
                   {currentExercise.question}
                 </h3>
-                <p className="text-stone-500 text-sm italic mt-1">
-                  Traducción: {currentExercise.translation}
-                </p>
+                {currentExercise.translation && (
+                  <p className="text-stone-500 text-sm italic mt-1">
+                    Referencia: {currentExercise.translation}
+                  </p>
+                )}
               </div>
 
               {/* Options */}

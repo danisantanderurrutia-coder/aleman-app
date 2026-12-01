@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { yodaQuotesList, yodaHistoryStory } from '../data/yodaQuotes';
 import { addXP } from '../utils/storage';
+import { speechService } from '../utils/speech';
 import { 
   Sparkles, CheckCircle2, XCircle, Volume2, VolumeX, ArrowRight, 
   RotateCcw, BookOpen, HelpCircle, ShieldAlert, Award, Lightbulb, 
@@ -81,16 +82,34 @@ export default function YodaSyntaxTrainer({ setActiveTab, quotesData, storyData,
     setShuffledOptions(prepareOptions(quotes[0]));
   };
 
-  // Reproducción de voz nativa SOLO para la frase estándar correcta
+  // Reproducción de voz nativa IA SOLO para la frase estándar correcta
   const speakCorrectGerman = (text) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = edition === 'de_es' ? 'es-ES' : 'de-DE';
-      utterance.rate = 0.88;
-      window.speechSynthesis.speak(utterance);
-    }
+    speechService.speak(text);
   };
+
+  const labTitle = edition === 'es_it'
+    ? 'Laboratorio Anti-Itañol: CI • NE, Essere & Congiuntivo'
+    : edition === 'es_pt'
+      ? 'Laboratorio Anti-Portuñol: Futuro Subjuntivo & Contracciones'
+      : edition === 'de_es'
+        ? 'Spanisches Subjuntivo- & Syntax-Labor'
+        : 'Entendiendo lo que Yoda dice en Alemán';
+
+  const labSubtitle = edition === 'es_it'
+    ? 'Detecta los calcos típicos del español ("itañol"), diagnostica la regla italiana violada y reconstruye la oración 100% nativa.'
+    : edition === 'es_pt'
+      ? 'Detecta el "portuñol" improvisado, aplica el futuro do subjuntivo, contracciones y falsos amigos, y habla portugués brasileño real.'
+      : edition === 'de_es'
+        ? 'Erkenne typische Interferenzfehler aus dem Deutschen und wähle den idiomatischen spanischen Satz.'
+        : 'Descifra el dialecto "Yodaisch", detecta la regla V2 violada y reconstruye el alemán estándar impecable.';
+
+  const brokenCardLabel = edition === 'es_it'
+    ? 'Frase con Interferencia ("Itañol" ❌)'
+    : edition === 'es_pt'
+      ? 'Frase con Interferencia ("Portuñol" ❌)'
+      : edition === 'de_es'
+        ? 'Typischer Interferenz-Satz ❌'
+        : 'Yoda en Alemán ("Yodaisch")';
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-10 space-y-8 animate-in fade-in duration-200">
@@ -99,13 +118,17 @@ export default function YodaSyntaxTrainer({ setActiveTab, quotesData, storyData,
         <div>
           <div className="flex items-center gap-2 mb-1 text-emerald-800 text-xs font-mono font-bold tracking-widest uppercase">
             <Sparkles className="w-4 h-4 text-emerald-600" />
-            <span>Sintaxis Galáctica • Meister Yoda</span>
+            <span>
+              {edition === 'es_it' || edition === 'es_pt'
+                ? 'Diagnóstico Sintáctico Contrastivo'
+                : 'Sintaxis Galáctica • Meister Yoda'}
+            </span>
           </div>
           <h2 className="text-3xl font-serif font-bold text-stone-900">
-            Entendiendo lo que Yoda dice en Alemán
+            {labTitle}
           </h2>
-          <p className="text-xs text-stone-500 mt-1">
-            Descifra el dialecto "Yodaisch", detecta la regla V2 violada y reconstruye el alemán estándar impecable.
+          <p className="text-xs text-stone-500 mt-1 max-w-2xl">
+            {labSubtitle}
           </p>
         </div>
 
@@ -130,7 +153,7 @@ export default function YodaSyntaxTrainer({ setActiveTab, quotesData, storyData,
             }`}
           >
             <Scroll className="w-3.5 h-3.5 text-amber-500" />
-            <span>📜 Historia del Doblaje</span>
+            <span>📜 Ensayo Filológico</span>
           </button>
           <button
             onClick={() => setActiveTabMode('howToPlay')}
@@ -173,10 +196,10 @@ export default function YodaSyntaxTrainer({ setActiveTab, quotesData, storyData,
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2">
                   <span className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm font-bold">
-                    🧙‍♂️
+                    {edition === 'es_it' ? '🇮🇹' : edition === 'es_pt' ? '🇧🇷' : '🧙‍♂️'}
                   </span>
                   <span className="text-xs font-mono text-emerald-400 uppercase tracking-widest font-bold">
-                    Yoda en Alemán ("Yodaisch")
+                    {brokenCardLabel}
                   </span>
                 </div>
 

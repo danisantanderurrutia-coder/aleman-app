@@ -52,13 +52,31 @@ export default function IndieKaraokeTrainer({ progress, setProgress, songsData, 
       <div className="mb-10">
         <div className="flex items-center gap-2 mb-1 text-stone-500 text-xs font-mono tracking-widest uppercase">
           <Music className="w-3.5 h-3.5 text-stone-700" />
-          <span>Deutsche Indie-Kultur • Letras Reales & Cancionero Auténtico</span>
+          <span>
+            {edition === 'es_it'
+              ? 'Canzoniere Italiano • Itpop, Cantautori & Rock Romano'
+              : edition === 'es_pt'
+                ? 'Cancioneiro Brasileiro • MPB Contemporânea & Indie BR'
+                : edition === 'de_es'
+                  ? 'Spanische Musikkultur • Indie & Rock en Español'
+                  : 'Deutsche Indie-Kultur • Letras Reales & Cancionero Auténtico'}
+          </span>
         </div>
         <h2 className="text-3xl font-serif font-bold text-stone-900">
-          Lyrics del Indie Alemán (Letras Reales Completas)
+          {edition === 'es_it'
+            ? 'Lyrics del Indie & Pop Italiano (Análisis Verso a Verso)'
+            : edition === 'es_pt'
+              ? 'Lyrics de MPB & Indie Brasileño (Análisis Verso a Verso)'
+              : edition === 'de_es'
+                ? 'Spanische Indie-Lyrics (Vers-für-Vers-Analyse)'
+                : 'Lyrics del Indie Alemán (Letras Reales Completas)'}
         </h2>
         <p className="text-xs text-stone-500 mt-1 max-w-2xl leading-relaxed">
-          Aprende el alemán vivo de la calle y los clubes berlineses a través de letras 100% auténticas, sin sintetizadores artificiales. Escucha los temas originales en Spotify o YouTube mientras analizas cada estrofa verso a verso.
+          {edition === 'es_it'
+            ? 'Entrena el oído con el italiano real de Calcutta, Måneskin y Pinguini Tattici Nucleari: pronombres ci/ne, congiuntivo y expresiones vivas analizadas línea por línea.'
+            : edition === 'es_pt'
+              ? 'Siente la fonética abierta, las vocales nasales y el futuro do subjuntivo real con Tribalistas, Rubel y ANAVITÓRIA mientras escuchas la pronunciación brasileña.'
+              : 'Aprende el idioma vivo de la calle a través de canciones auténticas analizadas estrofa por estrofa con enlaces a Spotify y YouTube.'}
         </p>
 
         {/* Song Selector Strip */}

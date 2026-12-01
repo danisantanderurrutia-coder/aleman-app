@@ -1,129 +1,78 @@
-import React, { useState } from 'react';
-import { pixelPuzzles } from '../data/pixelPuzzles';
+import React, { useState, useEffect } from 'react';
+import { pixelPuzzles as defaultPixelPuzzles } from '../data/pixelPuzzles';
 import { speechService } from '../utils/speech';
-import { addXP, saveProgress } from '../utils/storage';
+import { addXP } from '../utils/storage';
 import { 
-  Sparkles, Volume2, Check, X, RotateCcw, Palette, Trophy, 
-  Lightbulb, ArrowRight, ArrowLeft, Flame, CheckCircle2, ShieldAlert 
+  Volume2, Check, RotateCcw, Flame, 
+  ArrowRight, ArrowLeft, CheckCircle2, ShieldAlert 
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
-export { pixelPuzzles };
+export { defaultPixelPuzzles as pixelPuzzles };
 
-export default function PixelGame({ progress, setProgress }) {
-  // Modes: 'dual' (Paso 1: Objeto + Paso 2: Artículo) | 'blitz' (Ráfaga Der Die Das) | 'canvas' (Lienzo Libre)
+const PIXEL_CONFIG_BY_EDITION = {
+  es_de: {
+    blitzLabel: 'Ráfaga Der•Die•Das',
+    subtitle: 'Pictogramas diseñados con trampas de género frente al español. Identifica el objeto y domina der, die y das.',
+    choices: [
+      { value: 'der', label: 'DER', sub: 'Masculino', active: 'bg-blue-600 text-white border-blue-600', idle: 'bg-blue-50/80 hover:bg-blue-100 border-blue-300 text-blue-950', blitz: 'bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-950 border-blue-300' },
+      { value: 'die', label: 'DIE', sub: 'Femenino', active: 'bg-rose-600 text-white border-rose-600', idle: 'bg-rose-50/80 hover:bg-rose-100 border-rose-300 text-rose-950', blitz: 'bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-950 border-rose-300' },
+      { value: 'das', label: 'DAS', sub: 'Neutro', active: 'bg-emerald-600 text-white border-emerald-600', idle: 'bg-emerald-50/80 hover:bg-emerald-100 border-emerald-300 text-emerald-950', blitz: 'bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-950 border-emerald-300' },
+    ],
+  },
+  es_it: {
+    blitzLabel: 'Ráfaga Il•Lo•La',
+    subtitle: 'Pictogramas italianos con fonotáctica especial (z-, s+consonante) y géneros invertidos respecto al español (il fiore, il latte).',
+    choices: [
+      { value: 'il', label: 'IL', sub: 'Masc. simple', active: 'bg-blue-600 text-white border-blue-600', idle: 'bg-blue-50/80 hover:bg-blue-100 border-blue-300 text-blue-950', blitz: 'bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-950 border-blue-300' },
+      { value: 'lo', label: 'LO', sub: 'Z / S+cons.', active: 'bg-emerald-600 text-white border-emerald-600', idle: 'bg-emerald-50/80 hover:bg-emerald-100 border-emerald-300 text-emerald-950', blitz: 'bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-950 border-emerald-300' },
+      { value: 'la', label: 'LA', sub: 'Femenino', active: 'bg-rose-600 text-white border-rose-600', idle: 'bg-rose-50/80 hover:bg-rose-100 border-rose-300 text-rose-950', blitz: 'bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-950 border-rose-300' },
+    ],
+  },
+  es_pt: {
+    blitzLabel: 'Ráfaga O vs. A',
+    subtitle: 'Pictogramas brasileños centrados en heterogenéricos (a árvore, a ponte, a viagem, o leite, o sorriso).',
+    choices: [
+      { value: 'o', label: 'O', sub: 'Masculino PT', active: 'bg-blue-600 text-white border-blue-600', idle: 'bg-blue-50/80 hover:bg-blue-100 border-blue-300 text-blue-950', blitz: 'bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-950 border-blue-300' },
+      { value: 'a', label: 'A', sub: 'Femenino PT', active: 'bg-emerald-600 text-white border-emerald-600', idle: 'bg-emerald-50/80 hover:bg-emerald-100 border-emerald-300 text-emerald-950', blitz: 'bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-950 border-emerald-300' },
+    ],
+  },
+};
+
+export default function PixelGame({ progress, setProgress, edition = 'es_de', puzzlesData }) {
+  const activePuzzles = (puzzlesData && puzzlesData.length > 0) ? puzzlesData : defaultPixelPuzzles;
+  const cfg = PIXEL_CONFIG_BY_EDITION[edition] || PIXEL_CONFIG_BY_EDITION.es_de;
+
   const [activeTab, setActiveTab] = useState('dual');
   const [puzzleIdx, setPuzzleIdx] = useState(0);
-
-  // Dual Challenge State
-  // stage: 'word' (adivinar sustantivo) | 'article' (adivinar der/die/das) | 'finished' (resuelto)
   const [stage, setStage] = useState('word');
   const [selectedWord, setSelectedWord] = useState(null);
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [wordCorrect, setWordCorrect] = useState(false);
   const [articleCorrect, setArticleCorrect] = useState(false);
-
-  // Blitz Streak State
   const [blitzStreak, setBlitzStreak] = useState(0);
-  const [blitzFeedback, setBlitzFeedback] = useState(null); // { correct: boolean, expected: string }
-
-  // Track completed puzzles in this session
+  const [blitzFeedback, setBlitzFeedback] = useState(null);
   const [completedPuzzles, setCompletedPuzzles] = useState([]);
 
-  // Creative Drawing Canvas state
   const [customCanvas, setCustomCanvas] = useState(
     Array(8).fill(null).map(() => Array(8).fill(0))
   );
   const [selectedColorIdx, setSelectedColorIdx] = useState(1);
   const drawingPalette = ['#ffffff', '#1e293b', '#dc2626', '#2563eb', '#16a34a', '#ca8a04', '#7c3aed', '#ec4899'];
 
-  const puzzle = pixelPuzzles[puzzleIdx] || pixelPuzzles[0];
+  useEffect(() => {
+    setPuzzleIdx(0);
+    setBlitzStreak(0);
+    setCompletedPuzzles([]);
+    resetPuzzleState();
+  }, [edition]);
+
+  const puzzle = activePuzzles[puzzleIdx] || activePuzzles[0];
   const fullCorrectName = `${puzzle.article} ${puzzle.word}`;
 
-  // Word choices: correct word + distractors (sorted without revealing article)
   const wordOptions = React.useMemo(() => {
-    return [puzzle.word, ...puzzle.distractors].sort();
+    return [puzzle.word, ...(puzzle.distractors || [])].sort();
   }, [puzzle]);
-
-  // Handle Word Selection in Dual Mode
-  const handleSelectWord = (chosenWord) => {
-    if (stage !== 'word') return;
-    setSelectedWord(chosenWord);
-
-    const isMatch = chosenWord === puzzle.word;
-    setWordCorrect(isMatch);
-
-    if (isMatch) {
-      addXP(5);
-      setStage('article');
-    } else {
-      // Wrong word
-      setStage('article'); // Still allow seeing or trying article with feedback
-    }
-  };
-
-  // Handle Article Selection (Der, Die, Das)
-  const handleSelectArticle = (chosenArticle) => {
-    if (stage !== 'article') return;
-    setSelectedArticle(chosenArticle);
-
-    const isMatch = chosenArticle === puzzle.article;
-    setArticleCorrect(isMatch);
-    setStage('finished');
-
-    speechService.speak(fullCorrectName);
-
-    if (isMatch && wordCorrect) {
-      addXP(15);
-      if (!completedPuzzles.includes(puzzle.id)) {
-        setCompletedPuzzles(prev => [...prev, puzzle.id]);
-      }
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.6 }
-      });
-    } else if (isMatch) {
-      addXP(10);
-    }
-  };
-
-  // Handle Blitz Article Choice (Instant 1-Click Game)
-  const handleBlitzChoice = (chosenArticle) => {
-    if (blitzFeedback) return;
-
-    const isMatch = chosenArticle === puzzle.article;
-    speechService.speak(fullCorrectName);
-
-    if (isMatch) {
-      setBlitzStreak(prev => prev + 1);
-      setBlitzFeedback({ correct: true, expected: puzzle.article });
-      addXP(10);
-      if (!completedPuzzles.includes(puzzle.id)) {
-        setCompletedPuzzles(prev => [...prev, puzzle.id]);
-      }
-    } else {
-      setBlitzStreak(0);
-      setBlitzFeedback({ correct: false, expected: puzzle.article });
-    }
-
-    // Auto advance after 1.2s in Blitz
-    setTimeout(() => {
-      setPuzzleIdx((prev) => (prev + 1) % pixelPuzzles.length);
-      setBlitzFeedback(null);
-    }, 1300);
-  };
-
-  // Navigation
-  const handleNextPuzzle = () => {
-    setPuzzleIdx((prev) => (prev + 1) % pixelPuzzles.length);
-    resetPuzzleState();
-  };
-
-  const handlePrevPuzzle = () => {
-    setPuzzleIdx((prev) => (prev - 1 + pixelPuzzles.length) % pixelPuzzles.length);
-    resetPuzzleState();
-  };
 
   const resetPuzzleState = () => {
     setStage('word');
@@ -132,6 +81,67 @@ export default function PixelGame({ progress, setProgress }) {
     setWordCorrect(false);
     setArticleCorrect(false);
     setBlitzFeedback(null);
+  };
+
+  const handleSelectWord = (chosenWord) => {
+    if (stage !== 'word') return;
+    setSelectedWord(chosenWord);
+    const isMatch = chosenWord === puzzle.word;
+    setWordCorrect(isMatch);
+    if (isMatch) addXP(5);
+    setStage('article');
+  };
+
+  const handleSelectArticle = (chosenArticle) => {
+    if (stage !== 'article') return;
+    setSelectedArticle(chosenArticle);
+    const isMatch = chosenArticle.toLowerCase() === puzzle.article.toLowerCase();
+    setArticleCorrect(isMatch);
+    setStage('finished');
+    speechService.speak(fullCorrectName);
+
+    if (isMatch && wordCorrect) {
+      addXP(15);
+      if (!completedPuzzles.includes(puzzle.id)) {
+        setCompletedPuzzles((prev) => [...prev, puzzle.id]);
+      }
+      confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+    } else if (isMatch) {
+      addXP(10);
+    }
+  };
+
+  const handleBlitzChoice = (chosenArticle) => {
+    if (blitzFeedback) return;
+    const isMatch = chosenArticle.toLowerCase() === puzzle.article.toLowerCase();
+    speechService.speak(fullCorrectName);
+
+    if (isMatch) {
+      setBlitzStreak((prev) => prev + 1);
+      setBlitzFeedback({ correct: true, expected: puzzle.article });
+      addXP(10);
+      if (!completedPuzzles.includes(puzzle.id)) {
+        setCompletedPuzzles((prev) => [...prev, puzzle.id]);
+      }
+    } else {
+      setBlitzStreak(0);
+      setBlitzFeedback({ correct: false, expected: puzzle.article });
+    }
+
+    setTimeout(() => {
+      setPuzzleIdx((prev) => (prev + 1) % activePuzzles.length);
+      setBlitzFeedback(null);
+    }, 1300);
+  };
+
+  const handleNextPuzzle = () => {
+    setPuzzleIdx((prev) => (prev + 1) % activePuzzles.length);
+    resetPuzzleState();
+  };
+
+  const handlePrevPuzzle = () => {
+    setPuzzleIdx((prev) => (prev - 1 + activePuzzles.length) % activePuzzles.length);
+    resetPuzzleState();
   };
 
   const handlePixelClick = (r, c) => {
@@ -157,7 +167,7 @@ export default function PixelGame({ progress, setProgress }) {
             Pictogramas 8×8 & Reto de Artículos
           </h2>
           <p className="text-xs text-stone-500 mt-1 max-w-xl">
-            20 pictogramas diseñados con trampas de género del español. Identifica el objeto y vence el olvido de <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">der</code>, <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">die</code> y <code className="font-mono bg-stone-100 px-1 py-0.5 rounded">das</code>.
+            {cfg.subtitle}
           </p>
         </div>
 
@@ -178,7 +188,7 @@ export default function PixelGame({ progress, setProgress }) {
             }`}
           >
             <Flame className="w-3.5 h-3.5 text-amber-500" />
-            <span>Ráfaga Der•Die•Das</span>
+            <span>{cfg.blitzLabel}</span>
           </button>
           <button
             onClick={() => setActiveTab('canvas')}
@@ -191,7 +201,7 @@ export default function PixelGame({ progress, setProgress }) {
         </div>
       </div>
 
-      {/* 20-Sprite Selector Carousel */}
+      {/* Sprite Selector Carousel */}
       {activeTab !== 'canvas' && (
         <div className="mb-6 p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs">
           <div className="flex items-center justify-between gap-2 mb-2">
@@ -200,7 +210,7 @@ export default function PixelGame({ progress, setProgress }) {
                 Catálogo de Pictogramas:
               </span>
               <span className="text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                ✓ {completedPuzzles.length} de {pixelPuzzles.length} Dominados
+                ✓ {completedPuzzles.length} de {activePuzzles.length} Dominados
               </span>
             </div>
             <div className="flex items-center gap-1">
@@ -222,7 +232,7 @@ export default function PixelGame({ progress, setProgress }) {
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-            {pixelPuzzles.map((p, idx) => {
+            {activePuzzles.map((p, idx) => {
               const isDone = completedPuzzles.includes(p.id);
               const isSelected = idx === puzzleIdx;
               return (
@@ -236,7 +246,7 @@ export default function PixelGame({ progress, setProgress }) {
                       ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
                       : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
                   }`}
-                  title={`${idx + 1}: ${p.word} (${p.translation}) ${isDone ? '✓' : ''}`}
+                  title={`${idx + 1}: ${p.word} (${p.translation})`}
                 >
                   <span>{idx + 1}</span>
                   {isDone && <span className="text-[10px]">✓</span>}
@@ -247,60 +257,43 @@ export default function PixelGame({ progress, setProgress }) {
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* 1. MODO DESAFÍO EN 2 FASES (OBJETO + ARTÍCULO OBLIGATORIO) */}
-      {/* ========================================================================= */}
+      {/* 1. MODO DESAFÍO EN 2 FASES */}
       {activeTab === 'dual' && (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          {/* Left: 8x8 Pixel Grid Display */}
           <div className="md:col-span-5 flex flex-col items-center">
             <div className="p-8 rounded-3xl bg-white border border-stone-300 shadow-sm inline-block w-full text-center">
               <div className="w-56 h-56 sm:w-64 sm:h-64 mx-auto grid grid-cols-8 grid-rows-8 gap-1.5 bg-stone-100 p-3 rounded-2xl border border-stone-200 shadow-inner">
                 {puzzle.grid.map((row, rIdx) =>
-                  row.map((cellVal, cIdx) => {
-                    const color = puzzle.palette[cellVal] || 'transparent';
-                    return (
-                      <div
-                        key={`${rIdx}-${cIdx}`}
-                        className="rounded-xs transition-colors duration-150 shadow-2xs"
-                        style={{ backgroundColor: color }}
-                      />
-                    );
-                  })
+                  row.map((cellVal, cIdx) => (
+                    <div
+                      key={`${rIdx}-${cIdx}`}
+                      className="rounded-xs transition-colors duration-150 shadow-2xs"
+                      style={{ backgroundColor: puzzle.palette[cellVal] || 'transparent' }}
+                    />
+                  ))
                 )}
               </div>
               <div className="text-center mt-4 text-[11px] font-mono text-stone-400">
-                Matriz de Píxeles 8×8 • Enigma {puzzleIdx + 1} de {pixelPuzzles.length}
+                Matriz de Píxeles 8×8 • Enigma {puzzleIdx + 1} de {activePuzzles.length}
               </div>
             </div>
           </div>
 
-          {/* Right: Two-Stage Gameplay Panel */}
           <div className="md:col-span-7 space-y-5">
             <div className="p-7 sm:p-8 rounded-3xl bg-white border border-stone-200 shadow-2xs">
-              
-              {/* Progress Indicator within puzzle */}
               <div className="flex items-center gap-2 mb-4 pb-3 border-b border-stone-100">
                 <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase ${
                   stage === 'word' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
                 }`}>
                   {stage === 'word' ? 'Paso 1: ¿Qué objeto es?' : 'Paso 2: ¡El Reto del Artículo!'}
                 </span>
-                <span className="text-xs text-stone-400 font-mono">
-                  {stage === 'word' ? 'Fase de Identificación' : 'Fase de Género Gramatical'}
-                </span>
               </div>
 
-              {/* FASE 1: Adivinar la palabra alemana */}
               {stage === 'word' && (
                 <div className="space-y-4">
                   <h3 className="text-xl sm:text-2xl font-serif font-bold text-stone-900">
                     ¿Qué sustantivo representa este pictograma?
                   </h3>
-                  <p className="text-xs text-stone-500 font-sans">
-                    Cuidado con las palabras parecidas: ¡observa bien los detalles visuales de la matriz!
-                  </p>
-
                   <div className="grid grid-cols-2 gap-3 pt-2">
                     {wordOptions.map((w) => (
                       <button
@@ -315,96 +308,58 @@ export default function PixelGame({ progress, setProgress }) {
                 </div>
               )}
 
-              {/* FASE 2: Adivinar el Artículo (Der, Die, Das) */}
               {(stage === 'article' || stage === 'finished') && (
                 <div className="space-y-5">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-xs font-mono font-bold text-stone-400 uppercase">Sustantivo identificado:</span>
-                      <h3 className="text-2xl font-serif font-bold text-stone-900 mt-0.5">
-                        {wordCorrect ? (
-                          <span className="text-emerald-700 flex items-center gap-1.5">
-                            <Check className="w-5 h-5 text-emerald-600" />
-                            <span>{puzzle.word} ({puzzle.translation})</span>
-                          </span>
-                        ) : (
-                          <span className="text-stone-700">
-                            {puzzle.word} ({puzzle.translation})
-                          </span>
-                        )}
-                      </h3>
-                    </div>
+                  <div>
+                    <span className="text-xs font-mono font-bold text-stone-400 uppercase">Sustantivo identificado:</span>
+                    <h3 className="text-2xl font-serif font-bold text-stone-900 mt-0.5">
+                      {wordCorrect ? (
+                        <span className="text-emerald-700 flex items-center gap-1.5">
+                          <Check className="w-5 h-5 text-emerald-600" />
+                          <span>{puzzle.word} ({puzzle.translation})</span>
+                        </span>
+                      ) : (
+                        <span className="text-stone-700">
+                          {puzzle.word} ({puzzle.translation})
+                        </span>
+                      )}
+                    </h3>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950">
                     <p className="font-serif font-semibold text-sm">
-                      Ahora la prueba de fuego: ¿Cuál es su género gramatical exacto?
-                    </p>
-                    <p className="text-[11px] text-amber-900 mt-0.5">
-                      Recuerda que muchos sustantivos en alemán tienen su género invertido respecto al español.
+                      Ahora la prueba de fuego: ¿Cuál es su artículo exacto?
                     </p>
                   </div>
 
-                  {/* The 3 Big Article Buttons */}
-                  <div className="grid grid-cols-3 gap-3">
-                    {/* DER */}
-                    <button
-                      onClick={() => handleSelectArticle('der')}
-                      disabled={stage === 'finished'}
-                      className={`p-4 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
-                        stage === 'finished'
-                          ? puzzle.article === 'der'
-                            ? 'bg-blue-600 text-white border-blue-600 shadow-md scale-102 font-bold'
-                            : selectedArticle === 'der'
-                            ? 'bg-rose-50 border-rose-300 text-rose-700 line-through opacity-70'
-                            : 'bg-stone-50 border-stone-200 text-stone-400 opacity-40'
-                          : 'bg-blue-50/80 hover:bg-blue-100 border-blue-300 text-blue-950 hover:scale-102 shadow-2xs'
-                      }`}
-                    >
-                      <span className="text-xl font-mono font-extrabold block">DER</span>
-                      <span className="text-[10px] font-sans opacity-80">Masculino</span>
-                    </button>
-
-                    {/* DIE */}
-                    <button
-                      onClick={() => handleSelectArticle('die')}
-                      disabled={stage === 'finished'}
-                      className={`p-4 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
-                        stage === 'finished'
-                          ? puzzle.article === 'die'
-                            ? 'bg-rose-600 text-white border-rose-600 shadow-md scale-102 font-bold'
-                            : selectedArticle === 'die'
-                            ? 'bg-rose-50 border-rose-300 text-rose-700 line-through opacity-70'
-                            : 'bg-stone-50 border-stone-200 text-stone-400 opacity-40'
-                          : 'bg-rose-50/80 hover:bg-rose-100 border-rose-300 text-rose-950 hover:scale-102 shadow-2xs'
-                      }`}
-                    >
-                      <span className="text-xl font-mono font-extrabold block">DIE</span>
-                      <span className="text-[10px] font-sans opacity-80">Femenino</span>
-                    </button>
-
-                    {/* DAS */}
-                    <button
-                      onClick={() => handleSelectArticle('das')}
-                      disabled={stage === 'finished'}
-                      className={`p-4 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
-                        stage === 'finished'
-                          ? puzzle.article === 'das'
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-md scale-102 font-bold'
-                            : selectedArticle === 'das'
-                            ? 'bg-rose-50 border-rose-300 text-rose-700 line-through opacity-70'
-                            : 'bg-stone-50 border-stone-200 text-stone-400 opacity-40'
-                          : 'bg-emerald-50/80 hover:bg-emerald-100 border-emerald-300 text-emerald-950 hover:scale-102 shadow-2xs'
-                      }`}
-                    >
-                      <span className="text-xl font-mono font-extrabold block">DAS</span>
-                      <span className="text-[10px] font-sans opacity-80">Neutro</span>
-                    </button>
+                  <div className={`grid ${cfg.choices.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-3`}>
+                    {cfg.choices.map((c) => {
+                      const isTarget = puzzle.article.toLowerCase() === c.value;
+                      const isPicked = selectedArticle === c.value;
+                      return (
+                        <button
+                          key={c.value}
+                          onClick={() => handleSelectArticle(c.value)}
+                          disabled={stage === 'finished'}
+                          className={`p-4 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                            stage === 'finished'
+                              ? isTarget
+                                ? `${c.active} shadow-md scale-102 font-bold`
+                                : isPicked
+                                ? 'bg-rose-50 border-rose-300 text-rose-700 line-through opacity-70'
+                                : 'bg-stone-50 border-stone-200 text-stone-400 opacity-40'
+                              : `${c.idle} hover:scale-102 shadow-2xs`
+                          }`}
+                        >
+                          <span className="text-xl font-mono font-extrabold block">{c.label}</span>
+                          <span className="text-[10px] font-sans opacity-80">{c.sub}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
 
-              {/* FASE 3: Feedback Filológico y Mnemotecnia */}
               {stage === 'finished' && (
                 <div className="mt-6 pt-5 border-t border-stone-100 space-y-4">
                   <div className={`p-4 rounded-2xl border ${
@@ -426,13 +381,12 @@ export default function PixelGame({ progress, setProgress }) {
                       <button
                         onClick={() => speechService.speak(fullCorrectName)}
                         className="p-1.5 rounded-lg bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 cursor-pointer shadow-2xs"
-                        title="Escuchar pronunciación alemana"
+                        title="Escuchar pronunciación con voz IA"
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
                     </div>
 
-                    {/* Mnemonic and Gender Trap Note */}
                     <div className="mt-3 space-y-1.5 text-xs">
                       {puzzle.genderTrap && (
                         <p className="font-sans text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-200/60 leading-relaxed">
@@ -453,7 +407,7 @@ export default function PixelGame({ progress, setProgress }) {
                       onClick={handleNextPuzzle}
                       className="px-6 py-2.5 rounded-xl bg-stone-900 hover:bg-black text-white font-serif font-bold text-xs flex items-center gap-2 cursor-pointer shadow-sm transition-all hover:scale-102"
                     >
-                      <span>Siguiente Pictograma ({puzzleIdx + 1}/{pixelPuzzles.length})</span>
+                      <span>Siguiente Pictograma ({puzzleIdx + 1}/{activePuzzles.length})</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -464,12 +418,9 @@ export default function PixelGame({ progress, setProgress }) {
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* 2. MODO BLITZ: RÁFAGA RELÁMPAGO DER • DIE • DAS */}
-      {/* ========================================================================= */}
+      {/* 2. MODO BLITZ */}
       {activeTab === 'blitz' && (
         <div className="max-w-xl mx-auto space-y-6">
-          {/* Blitz Streak Bar */}
           <div className="flex items-center justify-between p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 font-mono text-xs">
             <div className="flex items-center gap-2">
               <Flame className="w-5 h-5 text-amber-600" />
@@ -479,7 +430,6 @@ export default function PixelGame({ progress, setProgress }) {
             <span className="text-[11px] text-amber-800">Velocidad & Memoria Muscular</span>
           </div>
 
-          {/* Central Sprite Box */}
           <div className="p-8 rounded-3xl bg-white border border-stone-200 shadow-sm text-center">
             <div className="w-48 h-48 mx-auto grid grid-cols-8 grid-rows-8 gap-1.5 bg-stone-100 p-3 rounded-2xl border border-stone-200 shadow-inner mb-6">
               {puzzle.grid.map((row, rIdx) =>
@@ -500,29 +450,18 @@ export default function PixelGame({ progress, setProgress }) {
               "{puzzle.translation}"
             </p>
 
-            {/* 3 Quick Blitz Buttons */}
-            <div className="grid grid-cols-3 gap-3">
-              <button
-                onClick={() => handleBlitzChoice('der')}
-                className="py-4 rounded-2xl bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-950 font-mono font-extrabold text-lg border border-blue-300 transition-all cursor-pointer shadow-xs active:scale-95"
-              >
-                DER
-              </button>
-              <button
-                onClick={() => handleBlitzChoice('die')}
-                className="py-4 rounded-2xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-950 font-mono font-extrabold text-lg border border-rose-300 transition-all cursor-pointer shadow-xs active:scale-95"
-              >
-                DIE
-              </button>
-              <button
-                onClick={() => handleBlitzChoice('das')}
-                className="py-4 rounded-2xl bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-950 font-mono font-extrabold text-lg border border-emerald-300 transition-all cursor-pointer shadow-xs active:scale-95"
-              >
-                DAS
-              </button>
+            <div className={`grid ${cfg.choices.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-3`}>
+              {cfg.choices.map((c) => (
+                <button
+                  key={c.value}
+                  onClick={() => handleBlitzChoice(c.value)}
+                  className={`py-4 rounded-2xl font-mono font-extrabold text-lg border transition-all cursor-pointer shadow-xs active:scale-95 ${c.blitz}`}
+                >
+                  {c.label}
+                </button>
+              ))}
             </div>
 
-            {/* Instant Blitz Feedback */}
             {blitzFeedback && (
               <div className={`mt-5 p-3 rounded-xl border text-xs font-mono font-bold animate-in fade-in ${
                 blitzFeedback.correct
@@ -538,9 +477,7 @@ export default function PixelGame({ progress, setProgress }) {
         </div>
       )}
 
-      {/* ========================================================================= */}
       {/* 3. MODO LIENZO LIBRE 8×8 */}
-      {/* ========================================================================= */}
       {activeTab === 'canvas' && (
         <div className="p-8 sm:p-10 rounded-3xl bg-white border border-stone-200 shadow-sm">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8">
@@ -549,7 +486,7 @@ export default function PixelGame({ progress, setProgress }) {
                 Lienzo de Píxeles 8×8: Crea tu Mnemotecnia Visual
               </h3>
               <p className="text-xs text-stone-500 mt-1">
-                Dibuja un icono para fijar una palabra que te cueste recordar. El acto motor de pintar activa la corteza parietal.
+                Dibuja un icono para fijar una palabra que te cueste recordar.
               </p>
             </div>
 
@@ -563,7 +500,6 @@ export default function PixelGame({ progress, setProgress }) {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
-            {/* 8x8 Canvas */}
             <div className="w-64 h-64 sm:w-72 sm:h-72 grid grid-cols-8 grid-rows-8 gap-1.5 bg-stone-100 p-3 rounded-2xl border-2 border-stone-300 shadow-inner">
               {customCanvas.map((row, r) =>
                 row.map((colorIdx, c) => (
@@ -577,7 +513,6 @@ export default function PixelGame({ progress, setProgress }) {
               )}
             </div>
 
-            {/* Color Palette */}
             <div className="space-y-3">
               <span className="text-xs font-mono font-bold text-stone-600 uppercase tracking-widest block">
                 Paleta Cromática:
@@ -595,9 +530,6 @@ export default function PixelGame({ progress, setProgress }) {
                   />
                 ))}
               </div>
-              <p className="text-[11px] text-stone-400 max-w-xs mt-2">
-                Haz clic en cualquier celda para pintar píxel a píxel.
-              </p>
             </div>
           </div>
         </div>

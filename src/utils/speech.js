@@ -1,117 +1,155 @@
-// Motor fonético híbrido bilingüe (Alemán / Español):
-// 1. Voz Neural IA (Google Neural TTS Stream en alemán natural para alemán, y voz nativa en español de España/México para español)
-// 2. Síntesis local del navegador con priorización de voces Premium / Natural (de-DE y es-ES/es-MX) como respaldo.
+// Motor fonético híbrido multilingüe (Alemán / Italiano / Portugués Brasileño / Español):
+// 1. Voz Neural IA (Google Neural TTS Stream natural para de, it, pt-BR y es-ES)
+// 2. Síntesis local del navegador con priorización de voces Premium / Natural (de-DE, it-IT, pt-BR, es-ES) como respaldo.
+
+const SUPPORTED_LANGS = ['de', 'it', 'pt', 'es'];
+
+const LANG_CONFIG = {
+  de: {
+    ttsParam: 'de',
+    bcp47: 'de-DE',
+    preferredNames: ['Natural', 'Neural', 'Google', 'Premium', 'Katja', 'Anna', 'Markus', 'Yannick', 'Helena', 'Martin'],
+  },
+  it: {
+    ttsParam: 'it',
+    bcp47: 'it-IT',
+    preferredNames: ['Natural', 'Neural', 'Google', 'Premium', 'Alice', 'Elsa', 'Isabella', 'Luca', 'Federica', 'Cosimo'],
+  },
+  pt: {
+    ttsParam: 'pt-BR',
+    bcp47: 'pt-BR',
+    preferredNames: ['Natural', 'Neural', 'Google', 'Premium', 'Luciana', 'Francisca', 'Antonio', 'Fernanda', 'Felipe', 'Thalita'],
+  },
+  es: {
+    ttsParam: 'es-ES',
+    bcp47: 'es-ES',
+    preferredNames: ['Natural', 'Neural', 'Google', 'Paulina', 'Monica', 'Mónica', 'Jorge', 'Juan', 'Diego', 'Helena', 'Laura'],
+  },
+};
 
 class SpeechService {
   constructor() {
     this.synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
-    this.germanVoice = null;
-    this.spanishVoice = null;
+    this.voicesByLang = { de: null, it: null, pt: null, es: null };
     this.rate = 0.9; // Velocidad pedagógica natural
     this.engine = 'neural'; // 'neural' | 'browser'
-    this.defaultLang = 'de'; // 'de' para ES➔DE / EN➔DE, 'es' para DE➔ES
+    this.defaultLang = 'de'; // 'de' | 'it' | 'pt' | 'es'
     this.currentAudio = null;
     this.audioCache = new Map();
     this.initVoices();
   }
 
   setDefaultTargetLang(lang) {
-    if (lang === 'de' || lang === 'es') {
-      this.defaultLang = lang;
+    const normalized = (lang || '').toLowerCase().split('-')[0];
+    if (SUPPORTED_LANGS.includes(normalized)) {
+      this.defaultLang = normalized;
     }
+  }
+
+  getDefaultTargetLang() {
+    return this.defaultLang || 'de';
   }
 
   initVoices() {
     if (!this.synth) return;
 
-    const findVoice = () => {
+    const findVoices = () => {
       const voices = this.synth.getVoices();
-      // Buscar voces en alemán preferentemente Neural, Natural o Premium
-      const deVoice = voices.find(v => 
-        v.lang.startsWith('de') && (
-          v.name.includes('Natural') || 
-          v.name.includes('Neural') ||
-          v.name.includes('Google') || 
-          v.name.includes('Premium') || 
-          v.name.includes('Katja') ||
-          v.name.includes('Anna') || 
-          v.name.includes('Markus') ||
-          v.name.includes('Yannick')
-        )
-      )
-      || voices.find(v => v.lang.startsWith('de'))
-      || null;
+      if (!voices || voices.length === 0) return;
 
-      // Buscar voces en español (España o México) con calidad Natural o Premium
-      const esVoice = voices.find(v => 
-        (v.lang.startsWith('es') || v.lang.includes('es-')) && (
-          v.name.includes('Natural') || 
-          v.name.includes('Neural') ||
-          v.name.includes('Google') || 
-          v.name.includes('Paulina') || 
-          v.name.includes('Monica') || 
-          v.name.includes('Mónica') || 
-          v.name.includes('Jorge') ||
-          v.name.includes('Juan') ||
-          v.name.includes('Diego') ||
-          v.name.includes('Helena') ||
-          v.name.includes('Laura')
-        )
-      )
-      || voices.find(v => v.lang.startsWith('es'))
-      || null;
+      // Alemán (de-DE)
+      this.voicesByLang.de =
+        voices.find(
+          (v) =>
+            v.lang.toLowerCase().startsWith('de') &&
+            LANG_CONFIG.de.preferredNames.some((name) => v.name.includes(name))
+        ) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith('de')) ||
+        null;
 
-      this.germanVoice = deVoice;
-      this.spanishVoice = esVoice;
+      // Italiano (it-IT)
+      this.voicesByLang.it =
+        voices.find(
+          (v) =>
+            v.lang.toLowerCase().startsWith('it') &&
+            LANG_CONFIG.it.preferredNames.some((name) => v.name.includes(name))
+        ) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith('it')) ||
+        null;
+
+      // Portugués Brasileño priorizando pt-BR sobre pt-PT
+      this.voicesByLang.pt =
+        voices.find(
+          (v) =>
+            v.lang.toLowerCase().replace('_', '-').startsWith('pt-br') &&
+            LANG_CONFIG.pt.preferredNames.some((name) => v.name.includes(name))
+        ) ||
+        voices.find((v) => v.lang.toLowerCase().replace('_', '-').startsWith('pt-br')) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith('pt')) ||
+        null;
+
+      // Español (es-ES / es-MX)
+      this.voicesByLang.es =
+        voices.find(
+          (v) =>
+            v.lang.toLowerCase().startsWith('es') &&
+            LANG_CONFIG.es.preferredNames.some((name) => v.name.includes(name))
+        ) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith('es')) ||
+        null;
     };
 
-    findVoice();
+    findVoices();
     if (this.synth.onvoiceschanged !== undefined) {
-      this.synth.onvoiceschanged = findVoice;
+      this.synth.onvoiceschanged = findVoices;
     }
   }
 
   cleanText(text) {
-    return text
+    if (!text) return '';
+    return String(text)
       .replace(/\[.*?\]/g, '')
       .replace(/\(.*?\)/g, '')
       .replace(/[¡¿]/g, '')
       .replace(/[*_#~`]/g, '')
-      .replace(/👉|⭐|🔑|📌|💡|👻|❤️|🎸|⚡|☀️|🏆/g, '')
+      .replace(/___+/g, '')
+      .replace(/👉|⭐|🔑|📌|💡|👻|❤️|🎸|⚡|☀️|🏆|🇩🇪|🇮🇹|🇧🇷|🇵🇹|🇪🇸|🇬🇧/g, '')
+      .replace(/\s+/g, ' ')
       .trim();
   }
 
   detectLanguage(text) {
     const fallback = this.defaultLang || 'de';
     if (!text) return fallback;
-    // Caracteres españoles indiscutibles
-    if (/[¿¡ñáíóú]/i.test(text)) return 'es';
-    // Caracteres alemanes indiscutibles
-    if (/[äöüß]/i.test(text)) return 'de';
 
-    const words = text.toLowerCase().match(/[a-z]+/g) || [];
+    // Si estamos en una edición de italiano o portugués, priorizar el idioma meta salvo marcas claras de español
+    if (/[¿¡ñ]/i.test(text)) return 'es';
+    if (/[äöüß]/i.test(text)) return 'de';
+    if (/[ãõçêôâ]/i.test(text)) return 'pt';
+    if (/[àèìòù]/i.test(text) && fallback === 'it') return 'it';
+
+    // Si el idioma activo es italiano o portugués, el contenido reproducido por botones de audio es casi siempre en la lengua meta
+    if (fallback === 'it' || fallback === 'pt') {
+      return fallback;
+    }
+
+    const words = text.toLowerCase().match(/[a-záéíóúü]+/g) || [];
     if (words.length === 0) return fallback;
 
     const esTokens = new Set([
       'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'al', 'del', 'de', 'en', 'y', 'o',
-      'que', 'por', 'para', 'con', 'es', 'son', 'fue', 'era', 'esta', 'estan', 'estoy', 'estas', 'hay',
-      'no', 'si', 'hombre', 'perro', 'mujer', 'este', 'esto', 'mi', 'mis', 'tu', 'tus', 'su', 'sus',
+      'que', 'por', 'para', 'con', 'es', 'son', 'fue', 'era', 'esta', 'están', 'estoy', 'estás', 'hay',
+      'no', 'sí', 'hombre', 'perro', 'mujer', 'este', 'esto', 'mi', 'mis', 'tu', 'tus', 'su', 'sus',
       'nuestro', 'nuestra', 'como', 'cuando', 'donde', 'porque', 'pero', 'tengo', 'tiene', 'tienen',
-      've', 'veo', 'vemos', 'hola', 'gracias', 'buenos', 'dias', 'mucho', 'tambien', 'veces', 'aqui',
-      'alla', 'solo', 'lo', 'le', 'les', 'se', 'me', 'te', 'nos', 'alguien', 'amigo', 'amiga',
-      'hablar', 'aprender', 'caso', 'casos', 'oracion', 'frase', 'sujeto', 'objeto', 'directo',
-      'indirecto', 'ser', 'estar', 'fiesta', 'casa', 'piso', 'cana', 'tapas', 'cuenta', 'madrugada',
-      'sobremesa', 'quedar', 'estrenar', 'llevar', 'llevo', 'aunque', 'espero', 'vengas', 'tengas'
+      'hola', 'gracias', 'buenos', 'días', 'mucho', 'también', 'aquí', 'solo', 'lo', 'le', 'les', 'se'
     ]);
 
     const deTokens = new Set([
       'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines',
-      'und', 'oder', 'aber', 'denn', 'weil', 'dass', 'in', 'im', 'an', 'am', 'auf', 'fuer',
-      'mit', 'von', 'zu', 'zur', 'zum', 'bei', 'beim', 'nach', 'aus', 'ist', 'sind', 'war', 'waren',
-      'nicht', 'kein', 'keine', 'keinen', 'keinem', 'keiner', 'keines', 'ich', 'du', 'er', 'sie',
-      'es', 'wir', 'ihr', 'man', 'mein', 'dein', 'sein', 'unser', 'euer', 'wer', 'wen', 'wem',
-      'wessen', 'wie', 'was', 'wo', 'wohin', 'woher', 'warum', 'sehr', 'auch', 'mann', 'hund',
-      'frau', 'kind', 'sehen', 'sieht', 'haben', 'hat', 'hatte', 'hallo', 'danke', 'bitte', 'gut'
+      'und', 'oder', 'aber', 'denn', 'weil', 'dass', 'in', 'im', 'an', 'am', 'auf', 'mit', 'von',
+      'zu', 'zur', 'zum', 'bei', 'beim', 'nach', 'aus', 'ist', 'sind', 'war', 'waren', 'nicht',
+      'kein', 'keine', 'ich', 'du', 'er', 'sie', 'wir', 'ihr', 'man', 'mein', 'dein', 'sein',
+      'wer', 'wen', 'wem', 'wie', 'was', 'wo', 'warum', 'sehr', 'auch', 'haben', 'hat', 'hallo', 'danke', 'bitte'
     ]);
 
     let esScore = 0;
@@ -126,6 +164,12 @@ class SpeechService {
     return esScore > deScore ? 'es' : 'de';
   }
 
+  normalizeLangCode(lang) {
+    if (!lang) return this.defaultLang || 'de';
+    const base = lang.toLowerCase().split('-')[0];
+    return SUPPORTED_LANGS.includes(base) ? base : this.defaultLang || 'de';
+  }
+
   speak(text, customRate = null, forcedLang = null) {
     const clean = this.cleanText(text);
     if (!clean) return;
@@ -134,16 +178,17 @@ class SpeechService {
     this.cancel();
 
     const targetRate = customRate || this.rate;
-    const targetLang = forcedLang || this.detectLanguage(text);
+    const targetLang = forcedLang
+      ? this.normalizeLangCode(forcedLang)
+      : this.detectLanguage(text);
+    const cfg = LANG_CONFIG[targetLang] || LANG_CONFIG.de;
 
-    // Si el motor es 'neural', intentamos reproducir el stream de voz natural IA
+    // Si el motor es 'neural', reproducimos el stream de voz natural IA en el idioma correspondiente
     if (this.engine === 'neural') {
       try {
-        const encoded = encodeURIComponent(clean.slice(0, 200)); // Limite seguro por request
-        // Si es español, usamos es-ES (voz española/latina clara y natural), si es alemán de
-        const tlParam = targetLang === 'es' ? 'es-ES' : 'de';
-        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${tlParam}&client=tw-ob&q=${encoded}`;
-        
+        const encoded = encodeURIComponent(clean.slice(0, 200));
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${cfg.ttsParam}&client=tw-ob&q=${encoded}`;
+
         let audio = this.audioCache.get(url);
         if (!audio) {
           audio = new Audio(url);
@@ -174,15 +219,17 @@ class SpeechService {
   speakWithBrowserSynth(text, rate, targetLang = 'de') {
     if (!this.synth) return;
 
+    const normalized = this.normalizeLangCode(targetLang);
+    const cfg = LANG_CONFIG[normalized] || LANG_CONFIG.de;
+
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = targetLang === 'es' ? 'es-ES' : 'de-DE';
+    utterance.lang = cfg.bcp47;
     utterance.rate = rate;
     utterance.pitch = 1.0;
 
-    if (targetLang === 'es' && this.spanishVoice) {
-      utterance.voice = this.spanishVoice;
-    } else if (targetLang === 'de' && this.germanVoice) {
-      utterance.voice = this.germanVoice;
+    const chosenVoice = this.voicesByLang[normalized];
+    if (chosenVoice) {
+      utterance.voice = chosenVoice;
     }
 
     this.synth.speak(utterance);
@@ -218,4 +265,3 @@ class SpeechService {
 }
 
 export const speechService = new SpeechService();
-
